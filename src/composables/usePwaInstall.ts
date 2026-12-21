@@ -10,8 +10,20 @@ interface BeforeInstallPromptEvent extends Event {
 
 const deferredPrompt = ref<BeforeInstallPromptEvent | null>(null)
 const isInstalled = ref(false)
+/** iPhone/iPad: Safari `beforeinstallprompt` bermaydi, o'rnatish faqat "Ulashish → Ekranga qo'shish" orqali */
+const isIos = ref(false)
+/** iOS uchun qo'llanma oynasi ochiqmi */
+const iosGuideOpen = ref(false)
 
 let initialized = false
+
+function detectIos(): boolean {
+    const ua = window.navigator.userAgent
+    const iPhoneLike = /iphone|ipad|ipod/i.test(ua)
+    // iPadOS 13+ o'zini Mac deb ko'rsatadi: sensorli ekran bo'yicha ajratamiz
+    const iPadOs = ua.includes('Macintosh') && navigator.maxTouchPoints > 1
+    return iPhoneLike || iPadOs
+}
 
 function checkInstalled() {
     isInstalled.value =
@@ -37,6 +49,7 @@ function initPwaInstall() {
 
     initialized = true
 
+    isIos.value = detectIos()
     checkInstalled()
 
     window.addEventListener(
@@ -55,11 +68,24 @@ export function usePwaInstall() {
         initPwaInstall()
     }
 
+    // Android/Chrome: brauzer o'rnatish oynasi tayyor bo'lsa; iOS: har doim (qo'llanma ko'rsatamiz)
     const canInstall = computed(() => {
-        return deferredPrompt.value !== null && !isInstalled.value
+        if (isInstalled.value) return false
+        return deferredPrompt.value !== null || isIos.value
     })
 
-    const install = async () => {
+    const openIosGuide = () => { iosGuideOpen.value = true }
+    const closeIosGuide = () => { iosGuideOpen.value = false }
+
+    /**
+     * true — o'rnatildi, false — bekor qilindi yoki imkoni yo'q,
+     * 'ios-guide' — iOS'da qo'llanma ochildi (natijani bilib bo'lmaydi).
+     */
+    const install = async (): Promise<boolean | 'ios-guide'> => {
+        if (!deferredPrompt.value && isIos.value) {
+            openIosGuide()
+            return 'ios-guide'
+        }
         if (!deferredPrompt.value) {
             console.warn('PWA install prompt mavjud emas')
             return false
@@ -83,6 +109,10 @@ export function usePwaInstall() {
     return {
         canInstall,
         isInstalled,
+        isIos,
+        iosGuideOpen,
+        openIosGuide,
+        closeIosGuide,
         install,
     }
 }

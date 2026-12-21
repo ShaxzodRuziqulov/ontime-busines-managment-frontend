@@ -987,5 +987,14 @@
     "added": "New staff member added",
     "deleted": "Staff member deleted",
     "deletedService": "Deleted service"
+  },
+  "pwa": {
+    "iosTitle": "Install the app",
+    "iosSubtitle": "Add it to your iPhone / iPad home screen in 3 steps",
+    "iosStep1": "Tap the Share button (bottom bar in Safari, address bar in Chrome)",
+    "iosStep2": "Choose «Add to Home Screen»",
+    "iosStep3": "Tap «Add» at the top — the icon appears on your home screen",
+    "iosNote": "The app opens full screen with its own icon. No App Store needed.",
+    "iosOk": "Got it"
   }
 }

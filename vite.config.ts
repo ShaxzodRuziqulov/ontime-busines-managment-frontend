@@ -27,16 +27,28 @@ export default defineConfig(({mode}) => {
 
                     icons: [
                         {
-                            src: '/ontime-icon-192.png',
+                            src: '/ontime-app-192.png',
                             sizes: '192x192',
                             type: 'image/png',
                             purpose: 'any'
                         },
                         {
-                            src: '/ontime-icon-512.png',
+                            src: '/ontime-app-512.png',
                             sizes: '512x512',
                             type: 'image/png',
-                            purpose: 'any maskable'
+                            purpose: 'any'
+                        },
+                        {
+                            src: '/ontime-maskable-192.png',
+                            sizes: '192x192',
+                            type: 'image/png',
+                            purpose: 'maskable'
+                        },
+                        {
+                            src: '/ontime-maskable-512.png',
+                            sizes: '512x512',
+                            type: 'image/png',
+                            purpose: 'maskable'
                         }
                     ]
                 },

@@ -987,5 +987,14 @@
     "added": "Yangi xodim qo'shildi",
     "deleted": "Xodim o'chirildi",
     "deletedService": "O'chirilgan xizmat"
+  },
+  "pwa": {
+    "iosTitle": "Ilovani o'rnatish",
+    "iosSubtitle": "iPhone / iPad ekraningizga 3 qadamda qo'shing",
+    "iosStep1": "Brauzerdagi «Ulashish» tugmasini bosing (Safari'da — pastda, Chrome'da — manzil satrida)",
+    "iosStep2": "Ro'yxatdan «Ekranga qo'shish» (Add to Home Screen) ni tanlang",
+    "iosStep3": "Yuqoridagi «Qo'shish» tugmasini bosing — ikonka ekraningizda paydo bo'ladi",
+    "iosNote": "Ilova to'liq ekranda, alohida ikonka bilan ochiladi. App Store kerak emas.",
+    "iosOk": "Tushunarli"
   }
 }

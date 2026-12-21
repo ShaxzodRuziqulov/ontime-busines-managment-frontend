@@ -171,6 +171,9 @@ const handleInstall = async () => {
   try {
     const installed = await install()
 
+    // iOS: qo'llanma oynasi ochildi, natija haqida xabar ko'rsatmaymiz
+    if (installed === 'ios-guide') return
+
     if (installed) {
       toast.success(t('common.installed'))
     } else {
