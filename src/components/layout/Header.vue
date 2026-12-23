@@ -110,17 +110,25 @@
 
         <div
           v-if="dropdownOpen"
-          class="absolute right-0 top-full mt-1 w-44 bg-white border border-slate-200 rounded-xl shadow-lg py-1 z-50"
+          class="absolute right-0 top-full mt-1 w-56 bg-white border border-slate-200 rounded-xl shadow-lg py-1 z-50"
           @click.outside="dropdownOpen = false"
         >
-          <a
-            :href="clientAppUrl"
-            class="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-100 transition-colors"
-            @click="dropdownOpen = false"
-          >
-            <Store class="w-4 h-4" />
-            {{ t('switch.toClient') }}
-          </a>
+          <div class="flex items-center gap-3 px-4 py-3 border-b border-slate-100 md:hidden">
+            <span class="w-9 h-9 rounded-full bg-primary-600 text-white text-sm font-bold flex items-center justify-center flex-shrink-0 overflow-hidden">
+              <img
+                v-if="mediaUrl(authStore.user?.avatarUrl)"
+                :src="mediaUrl(authStore.user?.avatarUrl)!"
+                class="w-full h-full object-cover"
+                alt="avatar"
+              />
+              <template v-else>{{ userInitial }}</template>
+            </span>
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-slate-800 truncate">
+                {{ personName(authStore.user, authStore.user?.login) }}
+              </p>
+            </div>
+          </div>
           <RouterLink
             to="/profile"
             class="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-100 transition-colors"
@@ -163,10 +171,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, onBeforeUnmount } from 'vue'
+import { ref, computed, onMounted, onUnmounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { LogOut, ChevronDown, User, UserCog, Search, Moon, Sun, Download, Store, CalendarCheck, ArrowRight } from 'lucide-vue-next'
+import { LogOut, ChevronDown, User, UserCog, Search, Moon, Sun, Download, CalendarCheck, ArrowRight } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
 import { useBusinessStore } from '@/stores/business'
 import GlobalSearch from '@/components/common/GlobalSearch.vue'
@@ -217,6 +225,12 @@ const handleInstall = async () => {
 
 const router = useRouter()
 const authStore = useAuthStore()
+
+const userInitial = computed(() => {
+  const u = authStore.user
+  const src = (u?.firstName || u?.lastName || u?.login || '').trim()
+  return src ? src.charAt(0).toUpperCase() : '?'
+})
 const businessStore = useBusinessStore()
 const dropdownOpen = ref(false)
 const searchOpen = ref(false)

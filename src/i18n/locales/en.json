@@ -1013,7 +1013,6 @@
     "androidNote": "The app opens full-screen with its own icon. No Play Store needed."
   },
   "switch": {
-    "toClient": "Client side",
     "toClientHint": "Go to the business list and booking",
     "clientCaption": "Client mode",
     "toBooking": "Book a visit",

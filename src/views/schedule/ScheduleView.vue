@@ -37,7 +37,7 @@
         </div>
       </div>
       <div
-          class="flex flex-wrap items-center text-gray-600 text-xs font-semibold gap-1"
+          class="flex w-full flex-wrap items-center justify-center gap-1 px-4 text-xs font-semibold text-gray-600 lg:justify-start lg:px-0"
       >
         <button
             v-for="tab in filteredButtons"
@@ -47,12 +47,17 @@
             :class="activeFilter === tab.value ? tab.color : 'bg-white'"
             class="flex border border-gray-200 transition-all duration-200 text-slate-700 px-2 py-1 rounded-lg items-center gap-1"
         >
-          <span
-              v-if="tab.activeColor"
-              :class="[
-              tab.value === 'all' ? '' : tab.activeColor
-              ]" class="w-2 h-2 rounded-full"
-          >
+          <!-- Shu statusdagi navbat bo'lsa — nuqta yonib turadi, bo'lmasa — xira -->
+          <span v-if="tab.activeColor" class="relative flex h-2 w-2 shrink-0">
+            <span
+                v-if="presentStatuses.has(tab.value)"
+                :class="tab.activeColor"
+                class="absolute inline-flex h-full w-full rounded-full opacity-75 motion-safe:animate-ping"
+            />
+            <span
+                :class="[tab.activeColor, !presentStatuses.has(tab.value) && 'opacity-30']"
+                class="relative inline-flex h-2 w-2 rounded-full transition-opacity duration-300"
+            />
           </span>
           {{tab.label}}
         </button>
@@ -134,7 +139,15 @@
               >
                 {{getInitials(col.name)}}
               </span>
-              <span class="text-xs font-medium text-slate-700">{{ col.name }}</span>
+              <span class="min-w-0 truncate text-xs font-medium text-slate-700">{{ col.name }}</span>
+              <!-- Shu xodimdagi (joriy filtr bo'yicha ko'rinib turgan) navbatlar soni; yo'q bo'lsa — bo'sh -->
+              <span
+                  v-if="bookingsForColumn(col.id).length"
+                  :title="t('schedule.bookingsCount', { n: bookingsForColumn(col.id).length })"
+                  class="ml-auto inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary-100 px-1.5 text-[11px] font-bold tabular-nums text-primary-600"
+              >
+                {{ bookingsForColumn(col.id).length }}
+              </span>
             </div>
           </div>
 
@@ -821,6 +834,9 @@ const filteredButtons = computed<{label: string; value: Tabs; activeColor?: stri
   {label: t('schedule.legendInProgress'), value: 'IN_PROGRESS', activeColor: 'bg-indigo-500', color: 'bg-indigo-400 text-indigo-500 border-indigo-300'},
   {label: t('schedule.legendCompleted'), value: 'COMPLETED', activeColor: 'bg-emerald-500', color: 'bg-emerald-100 text-gray-600 border-emerald-500' },
 ])
+
+// Joriy ko'rinishdagi navbatlarda uchraydigan statuslar (legend nuqtalarini "yoqish" uchun)
+const presentStatuses = computed(() => new Set<string>(bookings.value.map((b) => b.status)))
 
 const setActiveTab = (tab: Tabs) => {
   activeFilter.value = tab

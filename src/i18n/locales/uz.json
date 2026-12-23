@@ -1013,7 +1013,6 @@
     "androidNote": "Ilova to'liq ekranda, alohida ikonka bilan ochiladi. Play Market kerak emas."
   },
   "switch": {
-    "toClient": "Mijoz sahifasi",
     "toClientHint": "Bizneslar ro'yxati va navbat olish sahifasiga o'tish",
     "clientCaption": "Mijoz rejimi",
     "toBooking": "Navbat olish",
