@@ -44,11 +44,12 @@
     </section>
 
     <section class="relative flex min-h-screen flex-1 items-center justify-center px-5 py-10 sm:px-8 lg:border-l lg:border-white/[.06]">
+      <ClientBackLink />
       <div class="absolute right-4 top-4 z-10">
         <LanguageSwitcher />
       </div>
       <div class="w-full max-w-md">
-        <AppLogo size="md" class="mb-10 lg:hidden" />
+        <AppLogo size="md" class="mb-10 lg:hidden" :class="fromClient && 'mt-8'" />
 
         <div class="rounded-[2rem] border border-white/10 bg-slate-950/45 p-6 shadow-2xl shadow-black/30 backdrop-blur-xl sm:p-8">
           <div class="mb-8">
@@ -270,11 +271,14 @@ import { Eye, EyeOff, Loader2, AlertCircle, UserPlus } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
 import AppLogo from '@/components/common/AppLogo.vue'
 import LanguageSwitcher from '@/components/common/LanguageSwitcher.vue'
+import ClientBackLink from '@/components/common/ClientBackLink.vue'
+import { cameFromClient, clearClientEntry } from '@/composables/useClientEntry'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
 
 const router = useRouter()
+const fromClient = cameFromClient()
 const authStore = useAuthStore()
 
 const digits = ref('')
@@ -368,6 +372,7 @@ async function handleRegister() {
       ...form,
       phone: phone.value
     })
+    clearClientEntry()
     await router.push('/onboarding')
   } catch (e: any) {
     if (e.response?.status === 409) {

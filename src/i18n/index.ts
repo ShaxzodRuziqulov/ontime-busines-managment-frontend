@@ -6,11 +6,11 @@ import en from './locales/en.json'
 
 export type SupportedLocale = 'uz' | 'uz-Cyrl' | 'ru' | 'en'
 
-export const SUPPORTED_LOCALES: { code: SupportedLocale; label: string }[] = [
-  { code: 'uz', label: "O'zbekcha" },
-  { code: 'uz-Cyrl', label: 'Ўзбекча' },
-  { code: 'ru', label: 'Русский' },
-  { code: 'en', label: 'English' },
+export const SUPPORTED_LOCALES: { code: SupportedLocale; label: string; short: string }[] = [
+  { code: 'uz', label: "Özbekcha", short: 'ÖZ' },
+  { code: 'uz-Cyrl', label: 'Ўзбекча', short: 'ЎЗ' },
+  { code: 'ru', label: 'Русский', short: 'RU' },
+  { code: 'en', label: 'English', short: 'EN' },
 ]
 
 const STORAGE_KEY = 'ontime-locale'

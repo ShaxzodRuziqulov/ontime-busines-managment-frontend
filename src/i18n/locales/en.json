@@ -995,6 +995,28 @@
     "iosStep2": "Choose «Add to Home Screen»",
     "iosStep3": "Tap «Add» at the top — the icon appears on your home screen",
     "iosNote": "The app opens full screen with its own icon. No App Store needed.",
-    "iosOk": "Got it"
+    "iosOk": "Got it",
+    "androidSubtitle": "Add it to your Android home screen in 3 steps",
+    "androidStep1": "Open the browser menu — the ⋮ button in the top-right corner",
+    "androidStep2": "Choose “Install app” or “Add to Home screen”",
+    "androidStep3": "Confirm “Install” — the icon appears on your home screen",
+    "inAppTitle": "Open in your browser",
+    "inAppSubtitle": "Apps can't be installed from an in-app browser",
+    "inAppStep1": "Tap the ⋯ or ⋮ menu at the top",
+    "inAppStep2Ios": "Choose “Open in Safari”",
+    "inAppStep2Android": "Choose “Open in Chrome” (Open in browser)",
+    "inAppStep3": "On the opened page, tap “Install app” again",
+    "inAppNote": "In-app browsers (Telegram, Instagram, etc.) can't add icons to your home screen. No menu? Copy the link and paste it into your browser.",
+    "openInChrome": "Open in Chrome",
+    "copyLink": "Copy link",
+    "linkCopied": "Copied",
+    "androidNote": "The app opens full-screen with its own icon. No Play Store needed."
+  },
+  "switch": {
+    "toClient": "Client side",
+    "toClientHint": "Go to the business list and booking",
+    "clientCaption": "Client mode",
+    "toBooking": "Book a visit",
+    "backToSite": "Home"
   }
 }

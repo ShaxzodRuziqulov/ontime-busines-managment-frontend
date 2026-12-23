@@ -320,3 +320,42 @@ html.dark header.bg-slate-700 {
 html.dark header.bg-slate-700 .hover\:bg-slate-800:hover {
   background-color: #334155 !important;
 }
+
+/* Header tugmalari (Header.vue, LanguageSwitcher.vue): fon doimiy emas — faqat
+   hover (sichqoncha), bosilganda yoki menyu ochiqligida; tema bo'yicha farqlanadi */
+.hdr-btn {
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s ease-out, box-shadow 0.2s ease-out, transform 0.2s ease-out, color 0.2s ease-out;
+}
+
+@media (hover: hover) {
+  .hdr-btn:hover {
+    background-color: rgb(255 255 255 / 0.15);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.2);
+  }
+  html.dark .hdr-btn:hover {
+    background-color: rgb(255 255 255 / 0.1);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.15);
+  }
+}
+
+.hdr-btn:active,
+.hdr-btn.is-open {
+  background-color: rgb(255 255 255 / 0.15);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.2);
+}
+
+html.dark .hdr-btn:active,
+html.dark .hdr-btn.is-open {
+  background-color: rgb(255 255 255 / 0.1);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.15);
+}
+
+.hdr-btn:active {
+  transform: scale(0.95);
+}
+
+/* Mijozga o'tish ikonkasidagi strelka halqasi header rangiga mos (dark: #1e293b) */
+html.dark .hdr-switch-badge {
+  --tw-ring-color: #1e293b;
+}

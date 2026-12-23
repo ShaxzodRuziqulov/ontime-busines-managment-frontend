@@ -4,12 +4,13 @@
       type="button"
       :aria-label="t('language.label')"
       :title="t('language.label')"
-      class="flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-slate-200 hover:bg-slate-800 transition-colors text-sm font-medium"
+      class="hdr-btn flex h-9 min-w-9 items-center justify-center gap-1.5 px-2 sm:px-2.5 rounded-lg text-slate-200 text-sm font-medium"
+      :class="open && 'is-open'"
       @click="open = !open"
     >
       <Globe class="w-5 h-5" />
       <span class="hidden sm:inline">{{ currentLabel }}</span>
-      <ChevronDown class="w-3.5 h-3.5 opacity-70" />
+      <ChevronDown class="hidden w-3.5 h-3.5 opacity-70 sm:block" />
     </button>
 
     <div
@@ -39,11 +40,9 @@ import { SUPPORTED_LOCALES, setLocale, type SupportedLocale } from '@/i18n'
 const { t, locale } = useI18n()
 const open = ref(false)
 
-const currentLabel = computed(() => {
-  const code = locale.value as SupportedLocale
-  if (code === 'uz-Cyrl') return 'ЎЗ'
-  return code.toUpperCase()
-})
+const currentLabel = computed(
+    () =>  SUPPORTED_LOCALES.find((l) => l.code === locale.value)?.short ?? 'ÖZ'
+)
 
 function select(code: SupportedLocale) {
   setLocale(code)

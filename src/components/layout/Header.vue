@@ -1,8 +1,8 @@
 <template>
-  <header class="h-16 bg-slate-700 border-b border-slate-200 flex items-center justify-between px-4 lg:px-6 flex-shrink-0">
-    <!-- Left -->
-    <div class="flex items-center gap-3">
-      <AppLogo class="lg:hidden" label="OnTime" size="sm" />
+  <header class="h-16 bg-slate-700 border-b border-slate-200 flex items-center justify-between gap-2 px-3 sm:px-4 lg:px-6 flex-shrink-0">
+    <!-- Left: joy yetmasa shu qism qisqaradi (o'ngdagi ikonkalar ekrandan chiqmasligi uchun) -->
+    <div class="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+      <AppLogo class="flex-shrink-0 lg:hidden" label="OnTime" size="sm" />
 <!--      <button-->
 <!--        aria-label="Menyu"-->
 <!--        class="lg:hidden p-2 rounded-lg text-slate-200 hover:bg-slate-100 transition-colors"-->
@@ -14,13 +14,13 @@
       <!-- Business badge (non-admin) -->
       <div
           v-if="!authStore.isAdmin && businessStore.business"
-          class="flex items-center gap-2"
+          class="flex min-w-0 items-center gap-2"
       >
-        <span class="font-semibold text-slate-200 text-sm hidden sm:block">
+        <span class="font-semibold text-slate-200 text-sm hidden truncate sm:block">
           {{ businessStore.business.name }}
         </span>
         <span
-            :class="['text-xs px-2 py-0.5 rounded-full font-medium',
+            :class="['flex-shrink-0 whitespace-nowrap text-xs px-2 py-0.5 rounded-full font-medium',
              getStatusColor(businessStore.business.status)
              ]"
         >
@@ -30,7 +30,7 @@
     </div>
 
     <!-- Right -->
-    <div class="flex items-center gap-2">
+    <div class="flex flex-shrink-0 items-center gap-1.5">
       <!-- Global search trigger (admin only) -->
       <button
         v-if="authStore.isAdmin"
@@ -45,10 +45,29 @@
       <button
         v-if="authStore.isAdmin"
         @click="searchOpen = true"
-        class="sm:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 transition-colors"
+        class="hdr-btn sm:hidden flex h-9 w-9 items-center justify-center rounded-lg text-slate-200"
       >
         <Search class="w-5 h-5" />
       </button>
+
+      <!-- Mijoz ilovasiga o'tish: teal (mijoz rangi) ikonka + ko'k (panel rangi) strelka -->
+      <a
+        :href="clientAppUrl"
+        :title="t('switch.toClientHint')"
+        :aria-label="t('switch.toClientHint')"
+        class="hdr-btn group flex h-9 flex-shrink-0 items-center gap-2 rounded-xl pl-1 pr-1 text-left md:pr-2.5"
+      >
+        <span class="relative flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-teal-400 to-teal-600 text-white shadow-sm">
+          <CalendarCheck class="h-4 w-4" />
+          <span class="hdr-switch-badge absolute -right-1 -bottom-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-primary-500 text-white ring-2 ring-slate-700">
+            <ArrowRight class="h-2.5 w-2.5" :stroke-width="3" />
+          </span>
+        </span>
+        <span class="hidden flex-col leading-none md:flex">
+          <span class="text-[10px] font-medium text-slate-400">{{ t('switch.clientCaption') }}</span>
+          <span class="mt-0.5 text-[13px] font-bold text-slate-100 group-hover:text-teal-300">{{ t('switch.toBooking') }}</span>
+        </span>
+      </a>
 
       <!-- Language switcher -->
       <LanguageSwitcher />
@@ -57,7 +76,7 @@
         type="button"
         :aria-label="darkMode ? t('common.lightMode') : t('common.darkMode')"
         :title="darkMode ? t('common.lightMode') : t('common.darkMode')"
-        class="p-2 rounded-lg text-slate-200 hover:bg-slate-800 transition-colors"
+        class="hdr-btn flex h-9 w-9 items-center justify-center rounded-lg text-slate-200"
         @click="toggleTheme"
       >
         <Sun v-if="darkMode" class="w-5 h-5" />
@@ -67,7 +86,9 @@
       <!-- User dropdown -->
       <div class="relative profile-dropdown">
         <button
-          class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-800 transition-colors"
+          :aria-label="t('common.profile')"
+          class="hdr-btn flex h-9 items-center gap-2 rounded-lg pl-1 pr-1 sm:pr-2"
+          :class="dropdownOpen && 'is-open'"
           @click="dropdownOpen = !dropdownOpen"
         >
           <span class="w-7 h-7 rounded-full overflow-hidden flex-shrink-0">
@@ -81,10 +102,10 @@
               <User class="w-4 h-4 text-white" />
             </span>
           </span>
-          <span class="text-sm font-medium text-slate-200 hidden sm:block">
+          <span class="hidden max-w-40 truncate text-sm font-medium text-slate-200 md:block">
             {{ personName(authStore.user, authStore.user?.login) }}
           </span>
-          <ChevronDown class="w-4 h-4 text-slate-400" />
+          <ChevronDown class="hidden w-4 h-4 text-slate-400 sm:block" />
         </button>
 
         <div
@@ -92,6 +113,14 @@
           class="absolute right-0 top-full mt-1 w-44 bg-white border border-slate-200 rounded-xl shadow-lg py-1 z-50"
           @click.outside="dropdownOpen = false"
         >
+          <a
+            :href="clientAppUrl"
+            class="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-100 transition-colors"
+            @click="dropdownOpen = false"
+          >
+            <Store class="w-4 h-4" />
+            {{ t('switch.toClient') }}
+          </a>
           <RouterLink
             to="/profile"
             class="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-100 transition-colors"
@@ -137,7 +166,7 @@
 import { ref, onMounted, onUnmounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Menu, LogOut, ChevronDown, User, UserCog, Search, Moon, Sun, Download } from 'lucide-vue-next'
+import { LogOut, ChevronDown, User, UserCog, Search, Moon, Sun, Download, Store, CalendarCheck, ArrowRight } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
 import { useBusinessStore } from '@/stores/business'
 import GlobalSearch from '@/components/common/GlobalSearch.vue'
@@ -171,8 +200,8 @@ const handleInstall = async () => {
   try {
     const installed = await install()
 
-    // iOS: qo'llanma oynasi ochildi, natija haqida xabar ko'rsatmaymiz
-    if (installed === 'ios-guide') return
+    // Qo'llanma oynasi ochildi (iOS / Android / ilova ichidagi brauzer), natija haqida xabar ko'rsatmaymiz
+    if (installed === 'guide') return
 
     if (installed) {
       toast.success(t('common.installed'))
@@ -191,6 +220,9 @@ const authStore = useAuthStore()
 const businessStore = useBusinessStore()
 const dropdownOpen = ref(false)
 const searchOpen = ref(false)
+// Mijoz (navbat olish) ilovasi — alohida sayt
+const clientAppUrl = ((import.meta.env.VITE_CLIENT_APP_URL as string | undefined) || 'https://salonqueue.netlify.app').replace(/\/$/, '')
+
 const darkMode = ref(false)
 
 function applyTheme(isDark: boolean) {

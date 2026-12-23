@@ -995,6 +995,28 @@
     "iosStep2": "Ro'yxatdan «Ekranga qo'shish» (Add to Home Screen) ni tanlang",
     "iosStep3": "Yuqoridagi «Qo'shish» tugmasini bosing — ikonka ekraningizda paydo bo'ladi",
     "iosNote": "Ilova to'liq ekranda, alohida ikonka bilan ochiladi. App Store kerak emas.",
-    "iosOk": "Tushunarli"
+    "iosOk": "Tushunarli",
+    "androidSubtitle": "Android telefoningiz ekraniga 3 qadamda qo'shing",
+    "androidStep1": "Brauzer menyusini oching — yuqori o'ng burchakdagi ⋮ tugma",
+    "androidStep2": "«Ilovani o'rnatish» yoki «Bosh ekranga qo'shish» ni tanlang",
+    "androidStep3": "«O'rnatish» ni tasdiqlang — ikonka ekraningizda paydo bo'ladi",
+    "inAppTitle": "Brauzerda oching",
+    "inAppSubtitle": "Bu ilova ichidagi brauzerdan o'rnatib bo'lmaydi",
+    "inAppStep1": "Yuqoridagi ⋯ yoki ⋮ menyuni bosing",
+    "inAppStep2Ios": "«Safari'da ochish» (Open in Safari) ni tanlang",
+    "inAppStep2Android": "«Brauzerda ochish» (Open in Chrome) ni tanlang",
+    "inAppStep3": "Ochilgan sahifada «Ilovani yuklash» ni qayta bosing",
+    "inAppNote": "Telegram, Instagram kabi ilovalar ichidagi brauzer ekranga ikonka qo'sha olmaydi. Menyu topilmasa, havolani nusxalab brauzerga qo'ying.",
+    "openInChrome": "Chrome'da ochish",
+    "copyLink": "Havolani nusxalash",
+    "linkCopied": "Nusxalandi",
+    "androidNote": "Ilova to'liq ekranda, alohida ikonka bilan ochiladi. Play Market kerak emas."
+  },
+  "switch": {
+    "toClient": "Mijoz sahifasi",
+    "toClientHint": "Bizneslar ro'yxati va navbat olish sahifasiga o'tish",
+    "clientCaption": "Mijoz rejimi",
+    "toBooking": "Navbat olish",
+    "backToSite": "Bosh sahifaga"
   }
 }

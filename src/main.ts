@@ -6,6 +6,12 @@ import router from './router'
 import i18n from './i18n'
 
 import { registerSW } from 'virtual:pwa-register'
+import { initPwaInstall } from './composables/usePwaInstall'
+import { captureClientEntry } from './composables/useClientEntry'
+
+captureClientEntry()
+
+initPwaInstall()
 
 registerSW({
     immediate: true,
@@ -20,3 +26,11 @@ app.use(createPinia())
 app.use(router)
 app.use(i18n)
 app.mount('#app')
+
+router.isReady().then(() => {
+    const { query } = router.currentRoute.value
+    if ('from' in query) {
+        const { from: _from, ...rest } = query
+        router.replace({ query: rest })
+    }
+})

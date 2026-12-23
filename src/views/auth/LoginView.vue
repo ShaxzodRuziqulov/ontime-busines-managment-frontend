@@ -4,7 +4,10 @@
     <div class="pointer-events-none absolute inset-0 opacity-[.035] [background-image:linear-gradient(rgba(255,255,255,.7)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.7)_1px,transparent_1px)] [background-size:42px_42px]" />
 
     <section class="relative hidden min-h-screen flex-1 lg:flex lg:max-w-[58%] lg:flex-col lg:justify-between lg:px-16 lg:py-12 xl:px-24">
-      <AppLogo size="lg" />
+      <a v-if="fromClient" :href="clientAppUrl" class="self-start" :aria-label="t('switch.backToSite')">
+        <AppLogo size="lg" />
+      </a>
+      <AppLogo v-else size="lg" />
       <div class="max-w-xl">
         <div
             class="mb-6 inline-flex items-center gap-2 rounded-full border border-primary-400/25 bg-primary-500/10 px-3 py-1.5 text-xs font-bold text-primary-200"
@@ -52,11 +55,12 @@
     </section>
 
     <section class="relative flex min-h-screen flex-1 items-center justify-center px-5 py-10 sm:px-8 lg:border-l lg:border-white/[.06]">
+      <ClientBackLink />
       <div class="absolute right-4 top-4 z-10">
         <LanguageSwitcher />
       </div>
       <div class="w-full max-w-md">
-        <AppLogo size="md" class="mb-10 lg:hidden" />
+        <AppLogo size="md" class="mb-10 lg:hidden" :class="fromClient && 'mt-8'" />
         <div class="rounded-[2rem] border border-white/10 bg-slate-950/45 p-6 shadow-2xl shadow-black/30 backdrop-blur-xl sm:p-8">
           <div class="mb-8">
             <p class="text-sm font-bold text-primary-300">
@@ -206,6 +210,8 @@ import { ArrowRight, CalendarCheck2, Eye, EyeOff, Loader2, AlertCircle, ShieldCh
 import { useAuthStore } from '@/stores/auth'
 import AppLogo from '@/components/common/AppLogo.vue'
 import LanguageSwitcher from '@/components/common/LanguageSwitcher.vue'
+import ClientBackLink from '@/components/common/ClientBackLink.vue'
+import { cameFromClient, clearClientEntry, clientAppUrl } from '@/composables/useClientEntry'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
@@ -213,6 +219,7 @@ const { t } = useI18n()
 const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
+const fromClient = cameFromClient()
 
 const form = reactive({ login: '', password: '' })
 const showPassword = ref(false)
@@ -239,6 +246,7 @@ const handleLogin = async () => {
 
   try {
     const data = await authStore.login(form)
+    clearClientEntry()
     const isAdmin = data.admin || data.roles?.includes('ROLE_ADMIN')
     const isOwner = data.businessOwner || data.roles?.includes('ROLE_BUSINESS_OWNER')
     const isManager = data.roles?.includes('ROLE_MANAGER')
