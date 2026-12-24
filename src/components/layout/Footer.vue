@@ -10,29 +10,39 @@
           v-for="item in mainItems"
           :key="item.to"
           :to="item.to"
-          class="flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors"
-          :class="isActive(item.to) ? 'text-primary-600' : 'text-slate-400'"
+          class="flex min-w-0 flex-col items-center justify-center gap-1 px-0.5 text-[11px] font-medium transition-colors"
+          :class="isActive(item.to) && !moreOpen ? 'text-primary-600' : 'text-slate-400'"
       >
         <component
             :is="item.icon"
             class="w-5 h-5"
-            :class="isActive(item.to) ? 'text-primary-600' : 'text-slate-400'"
+            :class="isActive(item.to) && !moreOpen ? 'text-primary-600' : 'text-slate-400'"
         />
-        <span class="leading-none">{{ item.label }}</span>
+        <span class="w-full truncate text-center leading-none">{{ item.label }}</span>
       </RouterLink>
 
+      <!-- Menyu: qo'shimcha sahifalar + til va fon -->
       <button
-          v-if="showMore"
           type="button"
-          class="flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors"
+          aria-haspopup="dialog"
+          :aria-expanded="moreOpen"
+          :aria-label="menuHasUnread ? `${t('nav.menu')} — ${t('support.unreadAria', { n: supportUnreadCount })}` : undefined"
+          class="flex min-w-0 flex-col items-center justify-center gap-1 px-0.5 text-[11px] font-medium transition-colors"
           :class="moreOpen || isMoreActive ? 'text-primary-600' : 'text-slate-400'"
           @click="moreOpen = !moreOpen"
       >
-        <MoreHorizontal
-            class="w-5 h-5"
-            :class="moreOpen || isMoreActive ? 'text-primary-600' : 'text-slate-400'"
-        />
-        <span class="leading-none">{{ t('common.more') }}</span>
+        <span class="relative">
+          <Menu
+              class="w-5 h-5"
+              :class="moreOpen || isMoreActive ? 'text-primary-600' : 'text-slate-400'"
+          />
+          <!-- Support/Yordam'da yangi javob bor -->
+          <span
+              v-if="menuHasUnread"
+              class="unread-dot absolute -top-0.5 -right-1 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white"
+          />
+        </span>
+        <span class="w-full truncate text-center leading-none">{{ t('nav.menu') }}</span>
       </button>
     </div>
 
@@ -52,26 +62,77 @@
     >
       <div
           v-if="moreOpen"
-          class="absolute bottom-16 z-20 inset-x-0 max-h-[70vh] overflow-y-auto bg-white border-t border-slate-200 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] rounded-t-2xl"
+          role="dialog"
+          aria-modal="true"
+          :aria-label="t('nav.menu')"
+          class="absolute bottom-16 z-20 inset-x-0 max-h-[75vh] overflow-y-auto bg-white border-t border-slate-200 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] rounded-t-2xl"
       >
         <RouterLink
             v-for="item in moreItems"
             :key="item.to"
             :to="item.to"
-            class="flex items-center gap-3 px-5 py-3.5 text-sm font-medium text-slate-600 hover:bg-slate-100 border-b border-slate-100 last:border-b-0"
+            class="flex items-center gap-3 px-5 py-3.5 text-sm font-medium text-slate-600 hover:bg-slate-100 border-b border-slate-100"
             active-class="text-primary-600 bg-primary-50"
             @click="moreOpen = false"
         >
           <component :is="item.icon" class="w-5 h-5" />
-          {{ item.label }}
+          <span class="flex-1">{{ item.label }}</span>
+          <span
+              v-if="isSupportItem(item) && supportUnreadCount > 0"
+              class="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs font-bold text-white"
+              :aria-label="t('support.unreadAria', { n: supportUnreadCount })"
+          >
+            {{ supportUnreadCount > 99 ? '99+' : supportUnreadCount }}
+          </span>
         </RouterLink>
+
+        <!-- Sozlamalar: til va fon -->
+        <section class="px-5 pt-4 pb-5">
+          <p class="mb-2 flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+            <Globe class="h-3.5 w-3.5" /> {{ t('language.label') }}
+          </p>
+          <div class="grid grid-cols-2 gap-2">
+            <button
+                v-for="loc in SUPPORTED_LOCALES"
+                :key="loc.code"
+                type="button"
+                :aria-pressed="loc.code === locale"
+                class="flex h-11 items-center justify-between rounded-xl border px-3 text-sm font-medium transition-colors"
+                :class="loc.code === locale
+                  ? 'border-primary-500 bg-primary-50 text-primary-600'
+                  : 'border-slate-200 text-slate-700 hover:bg-slate-50'"
+                @click="setLocale(loc.code)"
+            >
+              {{ loc.label }}
+              <Check v-if="loc.code === locale" class="h-4 w-4" />
+            </button>
+          </div>
+
+          <p class="mt-5 mb-2 flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+            <Palette class="h-3.5 w-3.5" /> {{ t('common.theme') }}
+          </p>
+          <div class="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">
+            <button
+                v-for="opt in themeOptions"
+                :key="String(opt.dark)"
+                type="button"
+                :aria-pressed="darkMode === opt.dark"
+                class="flex h-10 items-center justify-center gap-2 rounded-lg text-sm font-semibold transition"
+                :class="darkMode === opt.dark ? 'theme-opt-active bg-white text-slate-900 shadow-sm' : 'text-slate-500'"
+                @click="setDarkMode(opt.dark)"
+            >
+              <component :is="opt.icon" class="h-4 w-4" />
+              {{ opt.label }}
+            </button>
+          </div>
+        </section>
       </div>
     </Transition>
   </nav>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
@@ -79,8 +140,6 @@ import {
   Users,
   Building2,
   ClipboardList,
-  HelpCircle,
-  MoreHorizontal,
   LifeBuoy,
   LayoutDashboard,
   CalendarCheck,
@@ -89,13 +148,24 @@ import {
   UserRound,
   AlarmClock,
   Star,
-  House, Clock, CircleHelp,
+  House,
+  CircleHelp,
+  Menu,
+  Globe,
+  Check,
+  Palette,
+  Sun,
+  Moon,
 } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
+import { SUPPORTED_LOCALES, setLocale } from '@/i18n'
+import { useTheme } from '@/composables/useTheme'
+import { supportUnreadCount } from '@/composables/useSupportUnread'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const authStore = useAuthStore()
 const route = useRoute()
+const { darkMode, setDarkMode } = useTheme()
 const moreOpen = ref(false)
 
 interface NavItem {
@@ -110,10 +180,9 @@ const adminMain = computed<NavItem[]>(() => [
   { label: t('nav.users'), to: '/admin/users', icon: Users },
   { label: t('nav.businesses'), to: '/admin/businesses', icon: Building2 },
   { label: t('nav.audit'), to: '/admin/audit', icon: ClipboardList },
-  { label: t('nav.support'), to: '/admin/support', icon: LifeBuoy },
 ])
 const adminMore = computed<NavItem[]>(() => [
-  // { label: t('common.help'), to: '/help', icon: HelpCircle },
+  { label: t('nav.support'), to: '/admin/support', icon: LifeBuoy },
 ])
 
 /* ---------------------------------------------------------- Business */
@@ -136,9 +205,10 @@ const businessMore = computed<NavItem[]>(() => [
 const staffMain = computed<NavItem[]>(() => [
   { label: t('nav.home'), to: '/staff-portal', icon: House },
   { label: t('nav.schedule'), to: '/staff-portal/schedule', icon: CalendarDays },
+])
+const staffMore = computed<NavItem[]>(() => [
   { label: t('common.help'), to: '/help', icon: CircleHelp },
 ])
-const staffMore = computed<NavItem[]>(() => [])
 
 /* ------------------------------------------------------ Rolga qarab tanlash */
 const mainItems = computed<NavItem[]>(() => {
@@ -153,17 +223,24 @@ const moreItems = computed<NavItem[]>(() => {
   return businessMore.value
 })
 
-const showMore = computed(() => moreItems.value.length > 0)
-
-// Ustunlar soni: asosiy bandlar + ("Yana" bo'lsa 1 ta qo'shiladi)
-// 5 tadan oshsa ham grid 5 ustunda qoladi — bottom nav uchun UX chegarasi
-const columnCount = computed(() =>
-    Math.min(mainItems.value.length + (showMore.value ? 1 : 0), 5)
-)
+// "Menyu" har doim bor (ichida til va fon), shuning uchun +1 ustun
+const columnCount = computed(() => Math.min(mainItems.value.length + 1, 5))
 
 const isMoreActive = computed(() =>
     moreItems.value.some((item) => isActive(item.to))
 )
+
+const themeOptions = computed(() => [
+  { dark: false, label: t('common.themeLight'), icon: Sun },
+  { dark: true, label: t('common.themeDark'), icon: Moon },
+])
+
+// Support (admin) va Yordam (biznes/xodim) sahifalari — yangi javob belgisi shu qatorda
+const SUPPORT_PATHS = ['/admin/support', '/help']
+function isSupportItem(item: NavItem) {
+  return SUPPORT_PATHS.includes(item.to)
+}
+const menuHasUnread = computed(() => supportUnreadCount.value > 0 && moreItems.value.some(isSupportItem))
 
 function isActive(path: string) {
   if (path === '/' || path === '/admin' || path === '/staff-portal') {
@@ -171,4 +248,18 @@ function isActive(path: string) {
   }
   return route.path.startsWith(path)
 }
+
+function onKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape') moreOpen.value = false
+}
+
+watch(moreOpen, (open) => {
+  if (open) document.addEventListener('keydown', onKeydown)
+  else document.removeEventListener('keydown', onKeydown)
+})
+
+// Boshqa sahifaga o'tilganda menyu yopiladi
+watch(() => route.fullPath, () => { moreOpen.value = false })
+
+onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
 </script>

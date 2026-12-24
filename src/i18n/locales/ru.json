@@ -1,5 +1,9 @@
 {
   "common": {
+    "settings": "Настройки",
+    "theme": "Тема",
+    "themeLight": "Светлая",
+    "themeDark": "Тёмная",
     "search": "Поиск",
     "lightMode": "Дневной режим",
     "darkMode": "Ночной режим",
@@ -64,6 +68,7 @@
     "minShort": "мин"
   },
   "nav": {
+    "menu": "Меню",
     "adminGroup": "Админ",
     "staffGroup": "Сотрудник",
     "control": "Управление",
@@ -819,6 +824,8 @@
     "emptyDesc": "Клиенты оставляют отзывы после услуги"
   },
   "support": {
+    "newReply": "Новый ответ",
+    "unreadAria": "Новых ответов: {n}",
     "title": "Помощь и поддержка",
     "subtitle": "Напишите своё обращение в Telegram-бот OnTime — ответ придёт в тот же чат.",
     "telegramTitle": "Обратитесь через Telegram",

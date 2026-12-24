@@ -6,6 +6,7 @@ import Header from './Header.vue'
 import TrialBanner from '@/components/common/TrialBanner.vue'
 import Footer from "@/components/layout/Footer.vue";
 import { useI18n } from 'vue-i18n'
+import { useSupportUnreadForCurrentUser } from '@/composables/supportUnreadSetup'
 
 const { t } = useI18n()
 
@@ -16,6 +17,9 @@ const sidebarOpen = ref(false)
 // businessId'siz so'rov yuborib bo'sh/xato natija olardi — shu poyga holatini
 // (race condition) oldini olish uchun birinchi yuklanish tugaguncha kutamiz.
 const ready = ref(false)
+
+// Support/Yordam: yangi javob belgisi (pastki menyu, chap menyu)
+useSupportUnreadForCurrentUser()
 
 onMounted(async () => {
   await businessStore.fetchMyBusiness()

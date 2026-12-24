@@ -1,5 +1,9 @@
 {
   "common": {
+    "settings": "Sozlamalar",
+    "theme": "Fon",
+    "themeLight": "Yorug'",
+    "themeDark": "Tungi",
     "search": "Qidirish",
     "lightMode": "Kun rejimi",
     "darkMode": "Tun rejimi",
@@ -64,6 +68,7 @@
     "minShort": "daq"
   },
   "nav": {
+    "menu": "Menyu",
     "adminGroup": "Admin",
     "staffGroup": "Xodim",
     "control": "Boshqaruv",
@@ -819,6 +824,8 @@
     "emptyDesc": "Mijozlar xizmatdan keyin sharh qoldirishadi"
   },
   "support": {
+    "newReply": "Yangi javob",
+    "unreadAria": "{n} ta yangi javob",
     "title": "Yordam va qo'llab-quvvatlash",
     "subtitle": "Murojaatingizni OnTime Telegram botiga yozing — javob ham shu chatga keladi.",
     "telegramTitle": "Telegram orqali murojaat qiling",

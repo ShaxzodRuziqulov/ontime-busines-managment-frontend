@@ -370,3 +370,8 @@ html.dark .sms-btn.border-primary-200 {
 html.dark .sms-btn.hover\:bg-primary-100:hover {
   background-color: rgb(59 130 246 / 0.2);
 }
+
+/* Yangi javob nuqtasi: tungi fonda halqa fon rangida */
+html.dark .unread-dot {
+  --tw-ring-color: #111827;
+}

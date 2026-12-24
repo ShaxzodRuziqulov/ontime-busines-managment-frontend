@@ -39,6 +39,12 @@ export const supportApi = {
           status?: string;
           priority?: string
   }) => apiClient.patch<SupportTicket>(`/admin/support-tickets/${id}`, data),
+  // O'qilmagan javoblar soni va "o'qildi" belgisi — backend'da hali yo'q (taxminiy manzillar).
+  // VITE_SUPPORT_UNREAD_API=true bo'lgandagina chaqiriladi, ungacha belgi frontend'da hisoblanadi.
+  unreadCount: () => apiClient.get<{ count: number }>('/support/tickets/unread-count'),
+  markRead: (id: string) => apiClient.post(`/support/tickets/${id}/read`),
+  adminUnreadCount: () => apiClient.get<{ count: number }>('/admin/support-tickets/unread-count'),
+  adminMarkRead: (id: string) => apiClient.post(`/admin/support-tickets/${id}/read`),
   reply: (
       id: string,
       content: string

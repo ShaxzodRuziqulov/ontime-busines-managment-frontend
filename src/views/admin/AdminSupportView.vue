@@ -47,16 +47,22 @@
         >
           <span class="flex items-start justify-between gap-3">
             <strong
-                class="min-w-0 truncate text-sm text-slate-700"
+                class="flex min-w-0 items-center gap-2 text-sm text-slate-700"
             >
-              {{ tk.requesterName }}
+              <span
+                  v-if="isTicketUnread(tk)"
+                  class="h-2.5 w-2.5 shrink-0 rounded-full bg-red-500"
+                  :title="t('support.newReply')"
+                  :aria-label="t('support.newReply')"
+              />
+              <span class="truncate">{{ tk.requesterName }}</span>
             </strong>
             <StatusBadge class="shrink-0" :status="tk.status" />
           </span>
-          <span class="mt-1.5 truncate text-sm text-slate-500">
+          <span class="mt-1.5 block truncate text-sm text-slate-500">
             {{ tk.subject }}
           </span>
-          <span class="mt-3 text-xs text-slate-400">
+          <span class="mt-3 block text-xs text-slate-400">
             {{ date(tk.updatedAt) }}
           </span>
         </button>
@@ -195,6 +201,7 @@ import StatusBadge from '@/components/common/StatusBadge.vue'
 import { useToast } from '@/composables/useToast'
 import { useI18n } from 'vue-i18n'
 import { dateLocale, translatedRecord } from '@/i18n'
+import { ingestTickets, isTicketUnread, markTicketSeen } from '@/composables/useSupportUnread'
 
 const { t } = useI18n()
 
@@ -216,6 +223,7 @@ async function load() {
     tickets.value=(
         await supportApi.adminList({status:filter.value||undefined}))
         .data.content
+    ingestTickets(tickets.value)
   } finally {
     loading.value=false
   }
@@ -224,6 +232,7 @@ async function load() {
 async function open(id:string) {
   selected.value=(await supportApi.adminGet(id))
       .data; reply.value=''
+  markTicketSeen(selected.value)
   selectedItem.value = id
 }
 

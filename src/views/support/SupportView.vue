@@ -93,8 +93,14 @@
             class="flex w-full items-center justify-between gap-3 rounded-xl bg-slate-50 p-3 text-left transition hover:bg-slate-100 dark:bg-slate-700/40 dark:hover:bg-slate-700"
         >
           <span class="min-w-0">
-            <span class="truncate text-sm font-medium text-slate-800 dark:text-white">
-              {{ticket.subject}}
+            <span class="flex items-center gap-2 truncate text-sm font-medium text-slate-800 dark:text-white">
+              <span
+                  v-if="isTicketUnread(ticket)"
+                  class="h-2.5 w-2.5 shrink-0 rounded-full bg-red-500"
+                  :title="t('support.newReply')"
+                  :aria-label="t('support.newReply')"
+              />
+              <span class="truncate">{{ticket.subject}}</span>
             </span>
             <span class="text-xs text-slate-400">
               {{new Date(ticket.updatedAt).toLocaleString('uz-UZ')}}
@@ -145,6 +151,7 @@ import { useToast } from '@/composables/useToast'
 import { supportApi, type SupportTicket } from '@/api/support'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import { useI18n } from 'vue-i18n'
+import { ingestTickets, isTicketUnread, markTicketSeen } from '@/composables/useSupportUnread'
 
 const { t } = useI18n()
 
@@ -157,6 +164,7 @@ async function loadTickets() {
   ticketsLoading.value=true;
   try {
     tickets.value=(await supportApi.mine()).data.content
+    ingestTickets(tickets.value)
   } finally {
     ticketsLoading.value=false
   }
@@ -165,6 +173,7 @@ async function loadTickets() {
 async function openTicket(id: string) {
   try {
     selectedTicket.value = (await supportApi.mineGet(id)).data
+    markTicketSeen(selectedTicket.value)
   }
   catch (error: any) {
     toast.error(error.response?.data?.message || t('support.ticketLoadError'))

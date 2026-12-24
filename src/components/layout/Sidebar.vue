@@ -40,7 +40,7 @@
           <span class="flex-1">{{ item.name }}</span>
           <span
             v-if="item.badge && item.badge() > 0"
-            class="min-w-[20px] h-5 px-1.5 rounded-full bg-amber-500 text-white text-xs font-bold flex items-center justify-center"
+            :class="['min-w-[20px] h-5 px-1.5 rounded-full text-white text-xs font-bold flex items-center justify-center', item.badgeClass ?? 'bg-amber-500']"
           >
             {{ item.badge() }}
           </span>
@@ -101,7 +101,15 @@
         ]"
       >
         <CircleHelp class="h-5 w-5" />
-        {{ t('common.help') }}
+        <span class="flex-1">{{ t('common.help') }}</span>
+        <!-- Operator javob yozgan -->
+        <span
+          v-if="supportUnreadCount > 0"
+          class="min-w-[20px] h-5 px-1.5 rounded-full bg-red-500 text-white text-xs font-bold flex items-center justify-center"
+          :aria-label="t('support.unreadAria', { n: supportUnreadCount })"
+        >
+          {{ supportUnreadCount > 99 ? '99+' : supportUnreadCount }}
+        </span>
       </RouterLink>
       <div class="px-3 py-2 text-xs text-slate-500">
         {{ t('footer.version') }}
@@ -133,6 +141,7 @@ import {
 import { useAuthStore } from '@/stores/auth'
 import { useAdminStore } from '@/stores/admin'
 import AppLogo from '@/components/common/AppLogo.vue'
+import { supportUnreadCount } from '@/composables/useSupportUnread'
 
 defineProps<{ open: boolean }>()
 defineEmits<{ close: [] }>()
@@ -160,7 +169,7 @@ const staffNavItems = computed(() => [
 ])
 
 const adminNavItems = computed(() => [
-  { name: t('nav.control'), to: '/admin', icon: ShieldCheck, badge: null as null | (() => number) },
+  { name: t('nav.control'), to: '/admin', icon: ShieldCheck, badge: null as null | (() => number), badgeClass: undefined as string | undefined },
   { name: t('nav.users'), to: '/admin/users', icon: Users, badge: null },
   {
     name: t('nav.businesses'),
@@ -169,7 +178,8 @@ const adminNavItems = computed(() => [
     badge: () => adminStore.pendingReviewCount,
   },
   { name: t('nav.audit'), to: '/admin/audit', icon: ClipboardList, badge: null },
-  { name: t('nav.support'), to: '/admin/support', icon: CircleHelp, badge: null },
+  // Foydalanuvchilardan yangi xabar — qizil (navbatdagi tekshiruvdan farqli)
+  { name: t('nav.support'), to: '/admin/support', icon: CircleHelp, badge: () => supportUnreadCount.value, badgeClass: 'bg-red-500' },
 ])
 
 function isActive(path: string) {

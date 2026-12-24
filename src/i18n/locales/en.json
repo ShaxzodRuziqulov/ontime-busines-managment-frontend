@@ -1,5 +1,9 @@
 {
   "common": {
+    "settings": "Settings",
+    "theme": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
     "search": "Search",
     "lightMode": "Light mode",
     "darkMode": "Dark mode",
@@ -64,6 +68,7 @@
     "minShort": "min"
   },
   "nav": {
+    "menu": "Menu",
     "adminGroup": "Admin",
     "staffGroup": "Staff",
     "control": "Overview",
@@ -819,6 +824,8 @@
     "emptyDesc": "Customers leave reviews after the service"
   },
   "support": {
+    "newReply": "New reply",
+    "unreadAria": "{n} new replies",
     "title": "Help & support",
     "subtitle": "Send your request to the OnTime Telegram bot — the reply will arrive in the same chat.",
     "telegramTitle": "Contact us via Telegram",

@@ -1,5 +1,9 @@
 {
   "common": {
+    "settings": "Созламалар",
+    "theme": "Фон",
+    "themeLight": "Ёруғ",
+    "themeDark": "Тунги",
     "search": "Қидириш",
     "lightMode": "Кун режими",
     "darkMode": "Тун режими",
@@ -64,6 +68,7 @@
     "minShort": "дақ"
   },
   "nav": {
+    "menu": "Меню",
     "adminGroup": "Админ",
     "staffGroup": "Ходим",
     "control": "Бошқарув",
@@ -819,6 +824,8 @@
     "emptyDesc": "Мижозлар хизматдан кейин шарҳ қолдиришади"
   },
   "support": {
+    "newReply": "Янги жавоб",
+    "unreadAria": "{n} та янги жавоб",
     "title": "Ёрдам ва қўллаб-қувватлаш",
     "subtitle": "Мурожаатингизни OnTime Telegram ботига ёзинг — жавоб ҳам шу чатга келади.",
     "telegramTitle": "Telegram орқали мурожаат қилинг",

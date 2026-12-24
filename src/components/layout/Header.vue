@@ -70,14 +70,14 @@
         </span>
       </a>
 
-      <!-- Language switcher -->
-      <LanguageSwitcher />
+      <!-- Til va fon: telefon/planshetda pastki menyuning "Menyu" bo'limida -->
+      <LanguageSwitcher class="hidden lg:block" />
 
       <button
         type="button"
         :aria-label="darkMode ? t('common.lightMode') : t('common.darkMode')"
         :title="darkMode ? t('common.lightMode') : t('common.darkMode')"
-        class="hdr-btn flex h-9 w-9 items-center justify-center rounded-lg text-slate-200"
+        class="hdr-btn hidden h-9 w-9 items-center justify-center rounded-lg text-slate-200 lg:flex"
         @click="toggleTheme"
       >
         <Sun v-if="darkMode" class="w-5 h-5" />
@@ -187,6 +187,7 @@ import { usePwaInstall } from '@/composables/usePwaInstall'
 import { useToast } from '@/composables/useToast'
 import AppLogo from "@/components/common/AppLogo.vue";
 import LanguageSwitcher from "@/components/common/LanguageSwitcher.vue";
+import { useTheme } from "@/composables/useTheme";
 
 const { t } = useI18n()
 const toast = useToast()
@@ -238,17 +239,7 @@ const searchOpen = ref(false)
 // Mijoz (navbat olish) ilovasi — alohida sayt
 const clientAppUrl = ((import.meta.env.VITE_CLIENT_APP_URL as string | undefined) || 'https://salonqueue.netlify.app').replace(/\/$/, '')
 
-const darkMode = ref(false)
-
-function applyTheme(isDark: boolean) {
-  darkMode.value = isDark
-  document.documentElement.classList.toggle('dark', isDark)
-  localStorage.setItem('ontime-theme', isDark ? 'dark' : 'light')
-}
-
-function toggleTheme() {
-  applyTheme(!darkMode.value)
-}
+const { darkMode, toggleTheme } = useTheme()
 
 function logout() {
   authStore.logout()
@@ -279,9 +270,6 @@ function handleOutsideClick(event: MouseEvent) {
 }
 
 onMounted(() => {
-  const savedTheme = localStorage.getItem('ontime-theme')
-  const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches
-  applyTheme(savedTheme ? savedTheme === 'dark' : prefersDark)
   window.addEventListener('keydown', onGlobalKeydown)
 })
 onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
