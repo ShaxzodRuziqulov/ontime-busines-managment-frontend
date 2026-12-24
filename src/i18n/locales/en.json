@@ -1017,5 +1017,19 @@
     "clientCaption": "Client mode",
     "toBooking": "Book a visit",
     "backToSite": "Home"
+  },
+  "sms": {
+    "send": "Send SMS reminder",
+    "soon": "coming soon",
+    "soonHint": "SMS reminders are coming soon",
+    "sent": "SMS reminder sent",
+    "sendError": "Could not send SMS"
+  },
+  "review": {
+    "rejectedTitle": "Your business was not approved",
+    "reason": "Reason",
+    "fix": "Fix details",
+    "pendingTitle": "Your business is under review",
+    "pendingDesc": "An admin is reviewing your details. Once approved, your business will be visible to clients."
   }
 }

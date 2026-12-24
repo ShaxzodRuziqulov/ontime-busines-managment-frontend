@@ -8,6 +8,7 @@ import i18n from './i18n'
 import { registerSW } from 'virtual:pwa-register'
 import { initPwaInstall } from './composables/usePwaInstall'
 import { captureClientEntry } from './composables/useClientEntry'
+import { initAnalytics } from './analytics'
 
 captureClientEntry()
 
@@ -24,6 +25,8 @@ document.documentElement.classList.toggle('dark', savedTheme ? savedTheme === 'd
 const app = createApp(App)
 app.use(createPinia())
 app.use(router)
+// Statistika: VITE_GA_ID / VITE_YM_ID berilgan bo'lsa (faqat production)
+initAnalytics(router)
 app.use(i18n)
 app.mount('#app')
 

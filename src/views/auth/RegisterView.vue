@@ -274,6 +274,7 @@ import LanguageSwitcher from '@/components/common/LanguageSwitcher.vue'
 import ClientBackLink from '@/components/common/ClientBackLink.vue'
 import { cameFromClient, clearClientEntry } from '@/composables/useClientEntry'
 import { useI18n } from 'vue-i18n'
+import { trackEvent } from '@/analytics'
 
 const { t } = useI18n()
 
@@ -372,6 +373,7 @@ async function handleRegister() {
       ...form,
       phone: phone.value
     })
+    trackEvent('sign_up')
     clearClientEntry()
     await router.push('/onboarding')
   } catch (e: any) {

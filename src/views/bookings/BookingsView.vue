@@ -88,6 +88,7 @@
             <p class="text-xs text-slate-500 mb-1">
               <span class="font-medium">{{ t('bookings.customerLabel') }}</span> {{ bookingCustomerName(booking, '—') }}
               <span v-if="booking.customerPhone"> · {{ booking.customerPhone }}</span>
+              <SmsReminderButton :booking="booking" class="ml-1.5 align-middle" />
             </p>
             <p class="text-xs text-slate-500 mb-1">
               <span class="font-medium">{{ t('bookings.serviceLabel') }}</span> {{ serviceNameById(booking.offeredServiceId) }}
@@ -167,9 +168,10 @@
                     <div>{{ bookingCustomerName(booking, '—') }}</div>
                     <div
                         v-if="booking.customerPhone"
-                        class="text-xs text-slate-400"
+                        class="mt-0.5 flex items-center gap-1.5 text-xs text-slate-400"
                     >
                       {{ booking.customerPhone }}
+                      <SmsReminderButton :booking="booking" />
                     </div>
                   </td>
                   <td class="px-5 py-4 text-slate-700 whitespace-nowrap">
@@ -474,6 +476,7 @@ import { businessHoursApi } from '@/api/businessHours'
 import { useBusinessStore } from '@/stores/business'
 import { useToast } from '@/composables/useToast'
 import StatusBadge from '@/components/common/StatusBadge.vue'
+import SmsReminderButton from '@/components/common/SmsReminderButton.vue'
 import SkeletonTable from '@/components/common/SkeletonTable.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import AppModal from '@/components/common/AppModal.vue'
@@ -484,6 +487,7 @@ import { bookingCustomerName, personName } from '@/utils/names'
 import type { Booking, BookingStatus, BookingCreateRequest, OfferedService, StaffMember, BusinessHours } from '@/types'
 import { useI18n } from 'vue-i18n'
 import { dateLocale } from '@/i18n'
+import { trackEvent } from '@/analytics'
 
 const businessStore = useBusinessStore()
 const toast = useToast()
@@ -822,6 +826,7 @@ async function saveBooking() {
       toast.success(t('bookings.updated'))
     } else {
       await bookingsApi.create(payload)
+      trackEvent('booking_created', { source: 'business' })
       toast.success(t('bookings.created'))
     }
 

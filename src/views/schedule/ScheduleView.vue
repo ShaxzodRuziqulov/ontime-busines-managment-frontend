@@ -142,11 +142,11 @@
               <span class="min-w-0 truncate text-xs font-medium text-slate-700">{{ col.name }}</span>
               <!-- Shu xodimdagi (joriy filtr bo'yicha ko'rinib turgan) navbatlar soni; yo'q bo'lsa — bo'sh -->
               <span
-                  v-if="bookingsForColumn(col.id).length"
-                  :title="t('schedule.bookingsCount', { n: bookingsForColumn(col.id).length })"
+                  v-if="countByColumn.get(col.id)"
+                  :title="t('schedule.bookingsCount', { n: countByColumn.get(col.id) })"
                   class="ml-auto inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary-100 px-1.5 text-[11px] font-bold tabular-nums text-primary-600"
               >
-                {{ bookingsForColumn(col.id).length }}
+                {{ countByColumn.get(col.id) }}
               </span>
             </div>
           </div>
@@ -165,32 +165,7 @@
               >
                 {{ slot.label }}
               </span>
-              <div
-                  v-if="nowTop !== null"
-                  class="absolute left-3 z-40 pointer-events-none"
-                  :style="{ top: `${nowTop}px` }"
-              >
-                <div
-                    class="w-16 h-0 flex  justify-center"
-                >
-                  <div
-                      class="relative -translate-y-1/2 flex items-center rounded border
-                       border-rose-300
-                        bg-rose-300/80 px-1.5 py-1.5 shadow-[0_2px_8px_rgba(244,63,94,0.25)]"
-                  >
-                  <span
-                      class="text-[11px] font-bold leading-none text-red-800 whitespace-nowrap"
-                  >
-                    {{ formatNowTime }}
-                  </span>
-                    <span
-                        class="absolute -right-1 top-1/2 w-2 h-2 -translate-y-1/2 rotate-45
-                        bg-rose-300/80 border-r border-t
-                        border-rose-300"
-                    />
-                  </div>
-                </div>
-              </div>
+              <ScheduleNowMarker variant="label" v-bind="nowMarkerProps" />
             </div>
 
             <div
@@ -210,33 +185,17 @@
                   :style="{ top: `${slot.top}px` }"
               />
               <template
-                  v-for="item in layoutForColumn(col.id)"
+                  v-for="item in layoutByColumn.get(col.id) ?? []"
                   :key="item.kind === 'group' ? item.key : item.booking.id"
               >
                 <!-- Oddiy bron (faol yoki yolg'iz bekor/kelmadi) -->
-                <button
+                <ScheduleBookingCard
                     v-if="item.kind === 'single'"
-                    class="absolute flex border-t-2 border-gray-100 items-center rounded-md text-left text-xs shadow-sm transition-all overflow-hidden hover:z-30 hover:shadow-md"
-                    :class="[bookingStatusBlockColors[item.booking.status], isProblem(item.booking.status) ? 'px-1' : 'px-2']"
-                    :style="item.style"
-                    :title="isProblem(item.booking.status) ? `${bookingCustomerName(item.booking)} — ${bookingStatusLabels[item.booking.status]}` : ''"
-                    @click="selectedBooking = item.booking"
-                >
-                  <span v-if="!isProblem(item.booking.status)" class="flex w-full flex-col text-xs gap-1">
-                    <span class="font-medium break-words">
-                      {{ bookingCustomerName(item.booking) }}
-                    </span>
-                    <span class="flex gap-1 justify-between w-full items-center text-xs">
-                      <span v-if="item.booking.offeredServiceName" class="break-words opacity-90 text-xs w-full">
-                        {{ item.booking.offeredServiceName }}
-                      </span>
-                      <span class="text-[12px] w-full justify-end flex">
-                        {{ formatTime(item.booking.startAt) }}-{{ formatTime(item.booking.endAt) }}
-                      </span>
-                    </span>
-                  </span>
-                  <span v-else class="w-full h-full flex items-center justify-center text-[10px]">✕</span>
-                </button>
+                    :booking="item.booking"
+                    :item-style="item.style"
+                    :problem="item.problem"
+                    @select="selectBooking"
+                />
 
                 <!-- Guruh: bir nechta bekor/kelmadi bitta joyda -->
                 <div v-else class="absolute" :style="item.style">
@@ -298,22 +257,7 @@
               </div>
             </div>
 
-            <div
-                v-if="nowTop !== null"
-                class="absolute inset-x-0 z-10 pointer-events-none"
-                :style="{ top: `${nowTop}px` }"
-            >
-              <div
-                  class="
-                  absolute
-                  left-16
-                  right-0
-                  top-0
-                  border-t-2
-                  border-red-500
-                "
-              />
-            </div>
+            <ScheduleNowMarker variant="line" v-bind="nowMarkerProps" />
           </div>
         </div>
       </div>
@@ -363,7 +307,10 @@
                 class="text-slate-700 border-b border-dashed border-slate-300 pb-1 flex items-center justify-between"
             >
               {{ t('schedule.phone') }}
-              <span>{{ selectedBooking.customerPhone }}</span>
+              <span class="flex items-center gap-2">
+                {{ selectedBooking.customerPhone }}
+                <SmsReminderButton :booking="selectedBooking" />
+              </span>
             </p>
             <p
                 class="flex items-center justify-between border-b border-dashed border-slate-300 pb-1 text-slate-700"
@@ -563,7 +510,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { ChevronLeft, ChevronRight, CalendarDays, X as XIcon } from 'lucide-vue-next'
 import { staffApi } from '@/api/staff'
 import { businessHoursApi } from '@/api/businessHours'
@@ -574,6 +521,10 @@ import { useToast } from '@/composables/useToast'
 import { useI18n } from 'vue-i18n'
 import { dateLocale } from '@/i18n'
 import EmptyState from '@/components/common/EmptyState.vue'
+import SmsReminderButton from '@/components/common/SmsReminderButton.vue'
+import ScheduleBookingCard from './components/ScheduleBookingCard.vue'
+import ScheduleNowMarker from './components/ScheduleNowMarker.vue'
+import { formatClock } from '@/utils/timeFormat'
 import {
   bookingStatusLabels,
   bookingStatusBadgeColors,
@@ -585,6 +536,7 @@ import {
 } from '@/utils/scheduling'
 import { bookingCustomerName, bookingStaffName, personName } from '@/utils/names'
 import type { StaffMember, BusinessHours, Booking, BookingStatus, OfferedService, BookingCreateRequest } from '@/types'
+import { trackEvent } from '@/analytics'
 
 const businessStore = useBusinessStore()
 const toast = useToast()
@@ -853,7 +805,7 @@ const filteredBookings = computed(() => {
 })
 
 type LayoutItem =
-    | { kind: 'single'; booking: Booking; style: Record<string, string> }
+    | { kind: 'single'; booking: Booking; style: Record<string, string>; problem: boolean }
     | { kind: 'group'; key: string; bookings: Booking[]; style: Record<string, string> }
 
 // Butun ustun uchun tayyor layout
@@ -878,6 +830,7 @@ function layoutForColumn(staffId: string | null): LayoutItem[] {
         right: 'auto',
         zIndex: '20',
       },
+      problem: false,
     })
   }
 
@@ -900,6 +853,7 @@ function layoutForColumn(staffId: string | null): LayoutItem[] {
             right: 'auto',
             zIndex: '10',
           },
+          problem: true,
         })
       }
     } else if (cluster.length === 1) {
@@ -908,6 +862,7 @@ function layoutForColumn(staffId: string | null): LayoutItem[] {
         kind: 'single',
         booking: cluster[0],
         style: { ...blockStyle(cluster[0]), left: 'auto', right: '2px', width: '28px', zIndex: '15', opacity: '0.75' },
+        problem: true,
       })
     } else {
       // Bir nechtasi — yagona badge, vertikal oraliq klasterni to'liq qamrab olsin
@@ -927,6 +882,33 @@ function layoutForColumn(staffId: string | null): LayoutItem[] {
   return items
 }
 
+// Tezlik uchun: barcha ustunlar layout'i va sonlari bir marta hisoblanadi va keshlanadi.
+// Faqat navbatlar, filtr yoki ish vaqti o'zgarganda qayta hisoblanadi — sichqoncha harakati,
+// modal ochilishi kabi boshqa yangilanishlarda emas.
+const layoutByColumn = computed(() => {
+  const map = new Map<string | null, LayoutItem[]>()
+  for (const col of columns.value) map.set(col.id, layoutForColumn(col.id))
+  return map
+})
+
+const countByColumn = computed(() => {
+  const map = new Map<string | null, number>()
+  for (const col of columns.value) map.set(col.id, bookingsForColumn(col.id).length)
+  return map
+})
+
+const nowMarkerProps = computed(() => ({
+  isToday: isToday.value,
+  openMinutes: openMinutes.value,
+  closeMinutes: closeMinutes.value,
+  pxPerMin: PX_PER_MIN,
+  topPad: TOP_PAD,
+}))
+
+function selectBooking(b: Booking) {
+  selectedBooking.value = b
+}
+
 // Qaysi guruh popoveri ochiq turgani
 const openGroupKey = ref<string | null>(null)
 
@@ -939,16 +921,6 @@ function openFromGroup(b: Booking) {
   selectedBooking.value = b
 }
 
-const nowTick = ref(Date.now())
-let nowTimer: ReturnType<typeof setInterval> | undefined
-
-const nowTop = computed(() => {
-  if (!isToday.value) return null
-  const now = new Date(nowTick.value)
-  const nowMin = now.getHours() * 60 + now.getMinutes()
-  if (nowMin < openMinutes.value || nowMin > closeMinutes.value) return null
-  return (nowMin - openMinutes.value) * PX_PER_MIN + TOP_PAD
-})
 
 function onColumnClick(event: MouseEvent, staffId: string | null, staffName: string) {
   const target = event.currentTarget as HTMLElement
@@ -1031,6 +1003,7 @@ async function submitQuickCreate() {
       customerNote: quickForm.value.customerNote.trim() || undefined,
     }
     await bookingsApi.create(payload)
+    trackEvent('booking_created', { source: 'schedule' })
     toast.success(t('bookings.created'))
     quickCreate.value = null
     await loadBookings()
@@ -1042,9 +1015,7 @@ async function submitQuickCreate() {
   }
 }
 
-function formatTime(iso: string) {
-  return new Date(iso).toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' })
-}
+const formatTime = formatClock
 
 async function loadStaticData() {
   const bid = businessStore.business?.id
@@ -1059,14 +1030,6 @@ async function loadStaticData() {
   }
 }
 
-const formatNowTime = computed(() => {
-  const date = new Date(nowTick.value)
-
-  const hours = date.getHours().toString().padStart(2, '0')
-  const minutes = date.getMinutes().toString().padStart(2, '0')
-
-  return `${hours}:${minutes}`
-})
 
 async function loadBookings() {
   const bid = businessStore.business?.id
@@ -1107,10 +1070,5 @@ async function changeStatus(status: BookingStatus) {
 onMounted(async () => {
   await loadStaticData()
   await loadBookings()
-  nowTimer = setInterval(() => { nowTick.value = Date.now() }, 10_000)
-})
-
-onUnmounted(() => {
-  if (nowTimer) clearInterval(nowTimer)
 })
 </script>

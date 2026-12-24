@@ -11,7 +11,7 @@
 <!--        <Menu class="w-5 h-5" />-->
 <!--      </button>-->
 
-      <!-- Business badge (non-admin) -->
+      <!-- Business badge (non-admin). Telefonda joy yetmaydi — holat u yerda banner va "Biznesim" sahifasida ko'rinadi -->
       <div
           v-if="!authStore.isAdmin && businessStore.business"
           class="flex min-w-0 items-center gap-2"
@@ -20,7 +20,8 @@
           {{ businessStore.business.name }}
         </span>
         <span
-            :class="['flex-shrink-0 whitespace-nowrap text-xs px-2 py-0.5 rounded-full font-medium',
+            :title="getStatusLabel(businessStore.business.status)"
+            :class="['hidden sm:block min-w-0 truncate whitespace-nowrap text-xs px-2 py-0.5 rounded-full font-medium',
              getStatusColor(businessStore.business.status)
              ]"
         >

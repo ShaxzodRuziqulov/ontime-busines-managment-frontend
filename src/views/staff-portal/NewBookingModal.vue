@@ -160,6 +160,7 @@ import { personName } from '@/utils/names'
 import type { OfferedService, Booking, BusinessHours } from '@/types'
 import { useI18n } from 'vue-i18n'
 import { dateLocale } from '@/i18n'
+import { trackEvent } from '@/analytics'
 
 const props = defineProps<{
   businessId: string
@@ -315,6 +316,7 @@ async function submit() {
       customerPhone: phone.value.trim() || undefined,
     })
 
+    trackEvent('booking_created', { source: 'staff' })
     toast.success(t('booking.created'))
     emit('created', data)
     emit('close')

@@ -359,3 +359,14 @@ html.dark .hdr-btn.is-open {
 html.dark .hdr-switch-badge {
   --tw-ring-color: #1e293b;
 }
+
+/* SMS eslatma tugmasi — qorong'i rejim */
+html.dark .sms-dot {
+  --tw-ring-color: #111827;
+}
+html.dark .sms-btn.border-primary-200 {
+  border-color: rgb(59 130 246 / 0.35);
+}
+html.dark .sms-btn.hover\:bg-primary-100:hover {
+  background-color: rgb(59 130 246 / 0.2);
+}

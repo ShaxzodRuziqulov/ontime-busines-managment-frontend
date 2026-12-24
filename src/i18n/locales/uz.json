@@ -1017,5 +1017,19 @@
     "clientCaption": "Mijoz rejimi",
     "toBooking": "Navbat olish",
     "backToSite": "Bosh sahifaga"
+  },
+  "sms": {
+    "send": "SMS eslatma yuborish",
+    "soon": "tez orada",
+    "soonHint": "SMS eslatma tez orada ishga tushadi",
+    "sent": "SMS eslatma yuborildi",
+    "sendError": "SMS yuborib bo'lmadi"
+  },
+  "review": {
+    "rejectedTitle": "Biznesingiz tasdiqlanmadi",
+    "reason": "Sabab",
+    "fix": "Ma'lumotlarni tuzatish",
+    "pendingTitle": "Biznesingiz tekshiruvda",
+    "pendingDesc": "Admin ma'lumotlaringizni ko'rib chiqmoqda. Tasdiqlangach biznesingiz mijozlarga ko'rinadi."
   }
 }

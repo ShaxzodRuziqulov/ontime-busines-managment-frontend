@@ -213,6 +213,7 @@ import LanguageSwitcher from '@/components/common/LanguageSwitcher.vue'
 import ClientBackLink from '@/components/common/ClientBackLink.vue'
 import { cameFromClient, clearClientEntry, clientAppUrl } from '@/composables/useClientEntry'
 import { useI18n } from 'vue-i18n'
+import { trackEvent } from '@/analytics'
 
 const { t } = useI18n()
 
@@ -246,6 +247,7 @@ const handleLogin = async () => {
 
   try {
     const data = await authStore.login(form)
+    trackEvent('login')
     clearClientEntry()
     const isAdmin = data.admin || data.roles?.includes('ROLE_ADMIN')
     const isOwner = data.businessOwner || data.roles?.includes('ROLE_BUSINESS_OWNER')

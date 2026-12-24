@@ -231,6 +231,7 @@ import AppLogo from '@/components/common/AppLogo.vue'
 import LanguageSwitcher from '@/components/common/LanguageSwitcher.vue'
 import { useI18n } from 'vue-i18n'
 import type { BusinessCategory } from '@/types'
+import { trackEvent } from '@/analytics'
 
 const router = useRouter()
 const { t } = useI18n()
@@ -297,6 +298,7 @@ async function handleCreate() {
       latitude: form.latitude,
       longitude: form.longitude,
     })
+    trackEvent('business_created', { category: form.category })
 
     step.value = 'relogin'
 
