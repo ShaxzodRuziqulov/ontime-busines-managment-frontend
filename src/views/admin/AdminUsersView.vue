@@ -38,7 +38,7 @@
           class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 bg-white"
         />
       </div>
-      <div class="flex w-full gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1 sm:w-auto sm:self-start">
+      <div class="flex w-full flex-wrap gap-1 rounded-xl bg-slate-100 p-1 sm:w-auto sm:flex-nowrap sm:self-start sm:overflow-x-auto">
         <button
           v-for="tab in filterTabs"
           :key="tab.key"
@@ -89,8 +89,12 @@
                     class="h-4 w-4 text-red-500"
                 />
                 <Building2
-                    v-else-if="user.businessOwner"
+                    v-else-if="isOwner(user)"
                     class="h-4 w-4 text-violet-500"
+                />
+                <UserCog
+                    v-else-if="isStaffUser(user)"
+                    class="h-4 w-4 text-emerald-600"
                 />
                 <Users v-else class="h-4 w-4 text-slate-400" />
               </div>
@@ -98,18 +102,23 @@
                   class="min-w-0 flex-1 text-left"
                   @click="openUser(user)"
               >
-                <p class="truncate text-sm font-semibold text-slate-800">
-                  {{ personName(user) }}
+                <p class="flex items-center gap-1.5 text-sm font-semibold text-slate-800">
+                  <span class="truncate">{{ personName(user) }}</span>
+                  <span
+                      v-if="isSelf(user)"
+                      class="shrink-0 rounded-full bg-primary-50 px-1.5 py-0.5 text-[10px] font-semibold text-primary-600"
+                  >{{ t('adminUsers.you') }}</span>
                 </p>
                 <p class="truncate text-xs text-slate-500">
                   {{ user.login }} · {{ user.phone || t('adminUsers.noPhone') }}
                 </p>
               </button>
               <button
-                  :disabled="togglingId === user.id"
+                  :disabled="togglingId === user.id || isSelf(user)"
                   @click="activeConfirm = user"
-                  :aria-label="user.active ? t('adminUsers.block') : t('adminUsers.activate')"
-                  class="shrink-0"
+                  :aria-label="isSelf(user) ? t('adminUsers.selfProtected') : user.active ? t('adminUsers.block') : t('adminUsers.activate')"
+                  :title="isSelf(user) ? t('adminUsers.selfProtected') : undefined"
+                  class="shrink-0 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ToggleRight
                     v-if="user.active"
@@ -143,9 +152,10 @@
                 </button>
                 <button
                     v-else
-                    :disabled="togglingId === user.id"
+                    :disabled="togglingId === user.id || isSelf(user)"
+                    :title="isSelf(user) ? t('adminUsers.selfProtected') : undefined"
                     @click="adminConfirm = { user, wasAdmin: true }"
-                    class="rounded-lg border border-red-200 px-2 py-1 text-xs text-red-600"
+                    class="rounded-lg border border-red-200 px-2 py-1 text-xs text-red-600 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   − Admin
                 </button>
@@ -156,8 +166,11 @@
                   <Edit2 class="h-4 w-4" />
                 </button>
                 <button
+                    :disabled="isSelf(user)"
+                    :aria-label="isSelf(user) ? t('adminUsers.selfProtected') : t('common.delete')"
+                    :title="isSelf(user) ? t('adminUsers.selfProtected') : undefined"
                     @click="deleteConfirm = user.id"
-                    class="rounded-lg p-1.5 text-red-600"
+                    class="rounded-lg p-1.5 text-red-600 disabled:cursor-not-allowed disabled:opacity-30"
                 >
                   <Trash2 class="h-4 w-4" />
                 </button>
@@ -206,8 +219,12 @@
                             class="w-4 h-4 text-red-500"
                         />
                         <Building2
-                            v-else-if="user.businessOwner"
+                            v-else-if="isOwner(user)"
                             class="w-4 h-4 text-violet-500"
+                        />
+                        <UserCog
+                            v-else-if="isStaffUser(user)"
+                            class="w-4 h-4 text-emerald-600"
                         />
                         <Users
                             v-else
@@ -216,7 +233,13 @@
                       </template>
                     </div>
                     <div>
-                      <p class="font-medium text-slate-800">{{ personName(user) }}</p>
+                      <p class="flex items-center gap-1.5 font-medium text-slate-800">
+                        {{ personName(user) }}
+                        <span
+                            v-if="isSelf(user)"
+                            class="rounded-full bg-primary-50 px-1.5 py-0.5 text-[10px] font-semibold text-primary-600"
+                        >{{ t('adminUsers.you') }}</span>
+                      </p>
                       <p class="text-xs text-slate-400">{{ user.email || '—' }}</p>
                     </div>
                   </div>
@@ -243,10 +266,10 @@
                     </button>
                     <button
                       v-else
-                      :disabled="togglingId === user.id"
+                      :disabled="togglingId === user.id || isSelf(user)"
                       @click.stop="adminConfirm = { user, wasAdmin: true }"
-                      :title="t('adminUsers.revokeAdmin')"
-                      class="text-xs px-2 py-0.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 transition-colors disabled:opacity-40"
+                      :title="isSelf(user) ? t('adminUsers.selfProtected') : t('adminUsers.revokeAdmin')"
+                      class="text-xs px-2 py-0.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 transition-colors disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
                     >
                       −Admin
                     </button>
@@ -254,10 +277,10 @@
                 </td>
                 <td class="px-5 py-3.5 text-center">
                   <button
-                    :disabled="togglingId === user.id"
+                    :disabled="togglingId === user.id || isSelf(user)"
                     @click.stop="activeConfirm = user"
-                    :title="user.active ? t('adminUsers.block') : t('adminUsers.activate')"
-                    class="inline-flex items-center justify-center transition-opacity disabled:opacity-40"
+                    :title="isSelf(user) ? t('adminUsers.selfProtected') : user.active ? t('adminUsers.block') : t('adminUsers.activate')"
+                    class="inline-flex items-center justify-center transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <ToggleRight
                         v-if="user.active"
@@ -279,9 +302,10 @@
                       <Edit2 class="w-4 h-4" />
                     </button>
                     <button
-                      class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                      class="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-slate-400"
+                      :disabled="isSelf(user)"
                       @click.stop="deleteConfirm = user.id"
-                      :title="t('common.delete')"
+                      :title="isSelf(user) ? t('adminUsers.selfProtected') : t('common.delete')"
                     >
                       <Trash2 class="w-4 h-4" />
                     </button>
@@ -581,7 +605,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
-import { Plus, Search, Trash2, Edit2, Users, ShieldCheck, Building2, ToggleLeft, ToggleRight, Download, Camera } from 'lucide-vue-next'
+import { Plus, Search, Trash2, Edit2, Users, UserCog, ShieldCheck, Building2, ToggleLeft, ToggleRight, Download, Camera } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
 import { mediaUrl } from '@/utils/media'
 import { usersApi } from '@/api/users'
@@ -606,7 +630,7 @@ const users = ref<User[]>([])
 const loading = ref(true)
 const saving = ref(false)
 const search = ref('')
-const roleFilter = ref<'all' | 'admin' | 'owner' | 'user'>('all')
+const roleFilter = ref<'all' | 'admin' | 'owner' | 'staff' | 'user'>('all')
 const showModal = ref(false)
 const deleteConfirm = ref<string | null>(null)
 const adminConfirm = ref<{ user: User; wasAdmin: boolean } | null>(null)
@@ -636,9 +660,8 @@ const createForm = ref<CreateForm>(defaultForm())
 
 const filtered = computed(() => {
   let list = users.value
-  if (roleFilter.value === 'admin') list = list.filter(u => u.roles?.includes('ROLE_ADMIN'))
-  else if (roleFilter.value === 'owner') list = list.filter(u => u.businessOwner && !u.roles?.includes('ROLE_ADMIN'))
-  else if (roleFilter.value === 'user') list = list.filter(u => !u.businessOwner && !u.roles?.includes('ROLE_ADMIN'))
+
+  if (roleFilter.value !== 'all') list = list.filter(u => primaryRole(u) === roleFilter.value)
   const q = search.value.trim().toLowerCase()
   if (!q) return list
   return list.filter(u =>
@@ -652,6 +675,7 @@ const filterTabs = computed<{ key: typeof roleFilter.value; label: string }[]>((
   { key: 'all', label: t('adminUsers.tabAll') },
   { key: 'admin', label: t('adminUsers.tabAdmins') },
   { key: 'owner', label: t('adminUsers.tabOwners') },
+  { key: 'staff', label: t('adminUsers.tabStaff') },
   { key: 'user', label: t('adminUsers.tabUsers') },
 ])
 
@@ -729,8 +753,8 @@ async function save() {
 
 async function confirmToggleActive() {
   const user = activeConfirm.value
-  if (!user) return
   activeConfirm.value = null
+  if (!user || isSelf(user)) return
   togglingId.value = user.id
   try {
     const { data } = await usersApi.update(user.id, { active: !user.active })
@@ -746,9 +770,10 @@ async function confirmToggleActive() {
 
 async function confirmToggleAdmin() {
   const item = adminConfirm.value
-  if (!item) return
   adminConfirm.value = null
+  if (!item) return
   const { user, wasAdmin } = item
+  if (wasAdmin && isSelf(user)) return
   togglingId.value = user.id
   try {
     const newRoles = wasAdmin
@@ -766,6 +791,10 @@ async function confirmToggleAdmin() {
 }
 
 async function confirmDelete(id: string) {
+  if (id === authStore.user?.userId) {
+    deleteConfirm.value = null
+    return
+  }
   try {
     await usersApi.delete(id)
     users.value = users.value.filter(u => u.id !== id)
@@ -780,16 +809,40 @@ function isAdmin(user: User) {
   return user.roles?.includes('ROLE_ADMIN') ?? false
 }
 
+function isOwner(user: User) {
+  return user.businessOwner || (user.roles?.includes('ROLE_BUSINESS_OWNER') ?? false)
+}
+
+function isStaffUser(user: User) {
+  return user.roles?.includes('ROLE_STAFF') ?? false
+}
+
+/** Admin o'z akkauntini bloklashi, o'chirishi yoki adminlikdan chiqarishi mumkin emas. */
+function isSelf(user: User) {
+  return !!authStore.user?.userId && user.id === authStore.user.userId
+}
+
+function primaryRole(user: User): 'admin' | 'owner' | 'staff' | 'user' {
+  if (isAdmin(user)) return 'admin'
+  if (isOwner(user)) return 'owner'
+  if (isStaffUser(user)) return 'staff'
+  return 'user'
+}
+
 function roleLabel(user: User) {
-  if (isAdmin(user)) return t('roles.ROLE_ADMIN')
-  if (user.roles?.includes('ROLE_BUSINESS_OWNER') || user.businessOwner) return t('roles.ROLE_BUSINESS_OWNER')
+  const role = primaryRole(user)
+  if (role === 'admin') return t('roles.ROLE_ADMIN')
+  if (role === 'owner') return t('roles.ROLE_BUSINESS_OWNER')
+  if (role === 'staff') return t('roles.ROLE_STAFF')
   if (user.roles?.includes('ROLE_MANAGER')) return t('roles.ROLE_MANAGER')
   return t('roles.ROLE_USER')
 }
 
 function roleColor(user: User) {
-  if (isAdmin(user)) return 'bg-red-100 text-red-700'
-  if (user.roles?.includes('ROLE_BUSINESS_OWNER') || user.businessOwner) return 'bg-violet-100 text-violet-700'
+  const role = primaryRole(user)
+  if (role === 'admin') return 'bg-red-100 text-red-700'
+  if (role === 'owner') return 'bg-violet-100 text-violet-700'
+  if (role === 'staff') return 'bg-emerald-100 text-emerald-700'
   if (user.roles?.includes('ROLE_MANAGER')) return 'bg-blue-100 text-blue-700'
   return 'bg-slate-100 text-slate-600'
 }

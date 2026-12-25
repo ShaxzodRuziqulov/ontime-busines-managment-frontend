@@ -23,66 +23,77 @@
     </div>
     <div class="flex flex-col-reverse sm:flex-col-reverse md:flex-col-reverse lg:flex-row sm:items-center justify-between flex-wrap lg:flex-nowrap gap-4 mb-6">
       <div
-          class="flex flex-wrap items-center text-gray-600 text-xs font-semibold gap-1"
+          class="flex w-full flex-wrap items-center justify-center gap-1 text-xs font-semibold text-gray-600 lg:w-auto lg:justify-start"
       >
-        <div class="flex text-slate-800  bg-white border border-gray-200 px-2 py-1 rounded-lg items-center gap-1">
-          <span class="w-2 h-2 bg-amber-500 rounded-full"></span>
-          {{ t('schedule.legendCustomer') }}
-        </div>
-        <div class="flex bg-white border border-gray-200 px-2 py-1 rounded-lg items-center gap-1">
-          <span class="w-2 h-2 bg-red-500 rounded-full"></span>
-          <span class="text-slate-400">{{ t('schedule.legendCancelled') }}</span> <span class="text-slate-700">{{ t('schedule.legendCustomer') }}</span>
-        </div>
-        <div class="flex bg-white border border-gray-200 px-2 py-1 rounded-lg items-center gap-1">
-          <span class="w-2 h-2 bg-red-400 rounded-full"></span>
-          <span class="text-slate-400">{{ t('schedule.legendCancelled') }}</span><span class="text-slate-700">{{ t('schedule.legendStaff') }}</span>
-        </div>
-        <div class="flex bg-white border border-gray-200 text-slate-700 px-2 py-1 rounded-lg items-center gap-1">
-          <span class="w-2 h-2 bg-gray-400 rounded-full"></span>
-          {{ t('schedule.legendNoShow') }}
-        </div>
-        <div class="flex bg-white border border-gray-200 text-slate-700 px-2 py-1 rounded-lg items-center gap-1">
-          <span class="w-2 h-2 bg-blue-400 rounded-full"></span>
-          {{ t('schedule.legendConfirmed') }}
-        </div>
-        <div class="flex bg-white border border-gray-200 text-slate-700 px-2 py-1 rounded-lg items-center gap-1">
-          <span class="w-2 h-2 bg-indigo-500 rounded-full"></span>
-          {{ t('schedule.legendInProgress') }}
-        </div>
-        <div class="flex bg-white border border-gray-200 text-slate-700 px-2 py-1 rounded-lg items-center gap-1">
-          <span class="w-2 h-2 bg-emerald-500 rounded-full"></span>
-          {{ t('schedule.legendCompleted') }}
-        </div>
+        <button
+            v-for="tab in filterButtons"
+            :key="tab.value"
+            type="button"
+            :aria-pressed="activeFilter === tab.value"
+            :class="activeFilter === tab.value ? tab.color : 'bg-white'"
+            class="flex border border-gray-200 transition-all duration-200 text-slate-700 px-2 py-1 rounded-lg items-center gap-1"
+            @click="activeFilter = tab.value"
+        >
+          <span v-if="tab.activeColor" class="relative flex h-2 w-2 shrink-0">
+            <span
+                v-if="presentStatuses.has(tab.value)"
+                :class="tab.activeColor"
+                class="absolute inline-flex h-full w-full rounded-full opacity-75 motion-safe:animate-ping"
+            />
+            <span
+                :class="[tab.activeColor, !presentStatuses.has(tab.value) && 'opacity-30']"
+                class="relative inline-flex h-2 w-2 rounded-full transition-opacity duration-300"
+            />
+          </span>
+          {{ tab.label }}
+        </button>
         <div class="flex text-slate-400 text-sm font-medium ml-2 gap-1">
           {{ t('schedule.total') }}
-          <span class="text-slate-700 border-b border-gray-400 inline-block"
-          >
-            {{ t('schedule.bookingsCount', { n: bookings.length }) }}
-        </span>
+          <span class="text-slate-700 border-b border-gray-400 inline-block">
+            {{ t('schedule.bookingsCount', { n: visibleBookings.length }) }}
+          </span>
         </div>
       </div>
-      <div class="flex w-full max-w-lg items-center justify-between bg-white rounded-2xl border border-slate-100 shadow-sm p-2">
+      <div class="flex w-full max-w-lg items-center justify-between gap-1 bg-white rounded-2xl border border-slate-100 shadow-sm p-2">
         <button
-            class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 transition-colors"
+            class="shrink-0 p-2 rounded-lg text-slate-500 hover:bg-slate-100 transition-colors"
             @click="shiftDay(-1)"
         >
           <ChevronLeft class="w-5 h-5" />
         </button>
 
-        <div class="flex items-center gap-2">
-          <p class="text-sm font-semibold text-slate-800 capitalize">{{ dateLabel() }}</p>
+        <div class="flex min-w-0 items-center gap-2">
+          <label
+              class="relative flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white py-1.5 pl-3 pr-2.5 text-sm font-semibold text-slate-800 transition-colors hover:border-primary-300 hover:bg-primary-50 focus-within:ring-2 focus-within:ring-primary-500"
+              :title="t('schedule.pickDate')"
+              @click.prevent="openDatePicker"
+          >
+            <CalendarDays class="h-4 w-4 shrink-0 text-primary-600" />
+            <span class="truncate capitalize">{{ dateLabel }}</span>
+            <ChevronDown class="h-3.5 w-3.5 shrink-0 text-slate-400" />
+            <input
+                ref="dateInput"
+                type="date"
+                :value="selectedDate"
+                :aria-label="t('schedule.pickDate')"
+                class="pointer-events-none absolute inset-0 h-full w-full opacity-0"
+                @change="onDatePicked"
+            />
+          </label>
           <button
               v-if="!isToday"
-              class="text-xs text-white px-3 py-1.5 rounded-lg bg-primary-600 hover:bg-primary-700 hover:underline"
+              class="shrink-0 text-xs text-white px-3 py-1.5 rounded-lg bg-primary-600 hover:bg-primary-700"
+              :title="t('schedule.backToToday')"
               @click="selectedDate = todayIso()"
           >
-            {{ t('schedule.backToToday') }}
+            <span class="sm:hidden">{{ t('common.today') }}</span>
+            <span class="hidden sm:inline">{{ t('schedule.backToToday') }}</span>
           </button>
-          <span v-else class="text-xs text-slate-400">{{ t('common.today') }}</span>
+          <span v-else class="shrink-0 text-xs text-slate-400">{{ t('common.today') }}</span>
         </div>
 
         <button
-            class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 transition-colors"
+            class="shrink-0 p-2 rounded-lg text-slate-500 hover:bg-slate-100 transition-colors"
             @click="shiftDay(1)"
         >
           <ChevronRight class="w-5 h-5" />
@@ -98,45 +109,48 @@
       <CalendarX class="w-10 h-10 text-slate-200 mx-auto mb-3" />
       <p class="text-slate-500 text-sm">{{ t('booking.dayClosed') }}</p>
     </div>
-    <div v-else class="bg-white rounded-2xl border border-slate-100 shadow-sm px-4">
-      <div v-if="dayBookings.length === 0" class="text-center py-6 text-sm text-slate-400">
+    <div v-else class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+      <div v-if="visibleBookings.length === 0" class="text-center py-6 text-sm text-slate-400">
         {{ t('schedule.noBookingsDay') }}
       </div>
-      <div v-else class="relative" :style="{ height: gridHeight + 'px' }">
-        <div
-          v-for="slot in timeSlots"
-          :key="slot.label"
-          class="absolute border-t px-2.5 border-slate-100 left-0 right-0 flex items-center gap-2"
-          :style="{ top: slot.top + 'px' }"
-        >
-          <span class="text-[11px] flex border-r border-slate-100 text-slate-400 w-10 flex-shrink-0">{{ slot.label }}</span>
+      <div v-else class="relative flex" :style="{ height: gridHeight + 'px' }">
+        <div class="relative w-16 flex-shrink-0 border-r border-slate-100 bg-slate-100">
+          <span
+              v-for="slot in timeSlots"
+              :key="slot.label"
+              class="absolute border-t border-slate-200 pointer-events-none w-full font-bold text-[11px] px-5 py-2 flex items-center justify-center text-slate-400"
+              :style="{ top: slot.top + 'px' }"
+          >
+            {{ slot.label }}
+          </span>
+          <ScheduleNowMarker variant="label" v-bind="nowMarkerProps" />
         </div>
-        <div class="absolute left-12 right-0 top-0 bottom-0">
+        <div class="relative z-10 flex-1">
+          <div
+              v-for="slot in timeSlots"
+              :key="slot.label"
+              class="absolute left-0 right-0 border-t border-slate-100 pointer-events-none"
+              :style="{ top: slot.top + 'px' }"
+          />
           <button
               v-for="item in dayLayout"
               :key="item.booking.id"
               type="button"
-              class="absolute flex gap-2 items-center justify-around border-t-2 border-gray-100 text-left cursor-pointer rounded-lg border px-2.5 py-1.5 overflow-hidden shadow-sm transition-all hover:z-30 hover:shadow-md"
-              :class="bookingStatusBadgeColors[item.booking.status] ?? 'bg-slate-50 text-slate-600 border-slate-200'"
+              class="absolute flex flex-col justify-start gap-0.5 border-t-2 border-gray-100 text-left cursor-pointer rounded-md px-2 py-1 overflow-hidden shadow-sm transition-all hover:z-30 hover:shadow-md"
+              :class="bookingStatusBlockColors[item.booking.status] ?? 'bg-slate-50 text-slate-600'"
               :style="item.style"
+              :title="`${bookingCustomerName(item.booking)} — ${bookingStatusLabels[item.booking.status]}`"
               @click="selectedBooking = item.booking"
           >
-            <span class="text-xs font-semibold truncate leading-tight">
+            <span class="w-full truncate text-xs font-medium leading-tight">
               {{ bookingCustomerName(item.booking) }}
             </span>
-            <span class="text-[10px] opacity-80 truncate leading-tight">
-              {{ timeLabel(item.booking.startAt) }}–{{ timeLabel(item.booking.endAt) }}
-              <span v-if="item.booking.offeredServiceName"> · {{ item.booking.offeredServiceName }}</span>
+            <span class="w-full truncate text-[11px] leading-tight opacity-90">
+              {{ timeLabel(item.booking.startAt) }}–{{ timeLabel(item.booking.endAt) }}<span v-if="item.booking.offeredServiceName"> · {{ item.booking.offeredServiceName }}</span>
             </span>
           </button>
-          <div
-            v-if="nowTop !== null"
-            class="absolute left-0 right-0 border-t-2 border-red-400 z-20 pointer-events-none"
-            :style="{ top: nowTop + 'px' }"
-          >
-            <span class="absolute -left-1 -top-1 w-2 h-2 rounded-full bg-red-400"></span>
-          </div>
         </div>
+        <ScheduleNowMarker variant="line" v-bind="nowMarkerProps" />
       </div>
 
     </div>
@@ -211,7 +225,7 @@
                 class="flex text-gray-600 items-center justify-between border-b border-dashed border-slate-300 pb-1"
             >
               <span>{{ t('schedule.noteLabel') }}</span>
-              {{selectedBooking.customerNote}}
+              <span class="max-w-[60%] text-right break-words">{{ selectedBooking.customerNote || '—' }}</span>
             </p>
           </div>
           <div v-if="nextBookingActions[selectedBooking?.status]?.length"
@@ -245,15 +259,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { ChevronLeft, ChevronRight, Plus, CalendarDays, CalendarX, User, XIcon } from 'lucide-vue-next'
+import { ref, computed, onMounted } from 'vue'
+import { ChevronLeft, ChevronRight, ChevronDown, Plus, CalendarDays, CalendarX, User, XIcon } from 'lucide-vue-next'
 import { staffPortalApi } from '@/api/staffPortal'
 import { businessHoursApi } from '@/api/businessHours'
 import { useToast } from '@/composables/useToast'
-import {bookingStatusLabels, bookingStatusBadgeColors, nextBookingActions} from '@/utils/bookingStatus'
+import { bookingStatusLabels, bookingStatusBadgeColors, bookingStatusBlockColors, nextBookingActions } from '@/utils/bookingStatus'
 import { todayIso, weekdayFromDate, toMinutes, minutesOfDay } from '@/utils/scheduling'
 import { bookingCustomerName, bookingStaffName, personName } from '@/utils/names'
 import NewBookingModal from './NewBookingModal.vue'
+import ScheduleNowMarker from '@/views/schedule/components/ScheduleNowMarker.vue'
 import type {StaffMember, Booking, BusinessHours, BookingStatus} from '@/types'
 import { bookingsApi } from "@/api/bookings.ts";
 import { useI18n } from 'vue-i18n'
@@ -301,6 +316,29 @@ const dayBookings = computed(() =>
         // &&
         // !['CANCELLED_BY_CUSTOMER', 'CANCELLED_BY_BUSINESS'].includes(b.status)
     ),
+)
+
+// ── Status filtri (biznes egasi jadvalidagi kabi) ──────────
+type StatusFilter = 'all' | BookingStatus
+const activeFilter = ref<StatusFilter>('all')
+
+const filterButtons = computed<{ label: string; value: StatusFilter; activeColor?: string; color: string }[]>(() => [
+  { label: t('schedule.all'), value: 'all', color: 'bg-gray-600 text-white border-gray-200' },
+  { label: t('schedule.legendCustomer'), value: 'PENDING', activeColor: 'bg-amber-500', color: 'bg-amber-100 text-gray-600 border-amber-200' },
+  { label: t('schedule.cancelledCustomer'), value: 'CANCELLED_BY_CUSTOMER', activeColor: 'bg-red-500', color: 'bg-red-100 text-red-600 border-red-500' },
+  { label: t('schedule.cancelledStaff'), value: 'CANCELLED_BY_BUSINESS', activeColor: 'bg-red-400', color: 'bg-red-50 text-red-600 border-red-400' },
+  { label: t('schedule.legendNoShow'), value: 'NO_SHOW', activeColor: 'bg-gray-400', color: 'bg-slate-200 text-slate-500 border-slate-300' },
+  { label: t('schedule.legendConfirmed'), value: 'CONFIRMED', activeColor: 'bg-blue-400', color: 'bg-blue-100 text-blue-600 border-blue-300' },
+  { label: t('schedule.legendInProgress'), value: 'IN_PROGRESS', activeColor: 'bg-indigo-500', color: 'bg-indigo-400 text-indigo-500 border-indigo-300' },
+  { label: t('schedule.legendCompleted'), value: 'COMPLETED', activeColor: 'bg-emerald-500', color: 'bg-emerald-100 text-gray-600 border-emerald-500' },
+])
+
+// Tanlangan kunda uchraydigan statuslar (legend nuqtalarini "yoqish" uchun)
+const presentStatuses = computed(() => new Set<string>(dayBookings.value.map((b) => b.status)))
+
+// Jadvalda ko'rinadigan navbatlar: tanlangan kun + status filtri
+const visibleBookings = computed(() =>
+  activeFilter.value === 'all' ? dayBookings.value : dayBookings.value.filter((b) => b.status === activeFilter.value),
 )
 
 // Ro'yxatni bir-biri bilan to'qnashuvchi klasterlarga bo'lish
@@ -353,8 +391,8 @@ function assignColumns(list: Booking[]) {
 }
 
 const dayLayout = computed(() => {
-  const layout = assignColumns(dayBookings.value)
-  return dayBookings.value.map((b) => {
+  const layout = assignColumns(visibleBookings.value)
+  return visibleBookings.value.map((b) => {
     const { col, cols } = layout.get(b.id)!
     const widthPct = 100 / cols
     return {
@@ -403,17 +441,15 @@ function blockStyle(booking: Booking) {
   return { top: `${top}px`, height: `${height}px` }
 }
 
-// ── Hozirgi vaqt chizig'i ───────────────────────────────────
-const nowTick = ref(Date.now())
-let nowTimer: ReturnType<typeof setInterval> | undefined
+// ── Hozirgi vaqt belgisi (biznes egasi jadvalidagi komponent; o'z taymeri bor) ──
 const isToday = computed(() => selectedDate.value === todayIso())
-const nowTop = computed(() => {
-  if (!isToday.value) return null
-  const now = new Date(nowTick.value)
-  const nowMin = now.getHours() * 60 + now.getMinutes()
-  if (nowMin < openMinutes.value || nowMin > closeMinutes.value) return null
-  return (nowMin - openMinutes.value) * PX_PER_MIN
-})
+const nowMarkerProps = computed(() => ({
+  isToday: isToday.value,
+  openMinutes: openMinutes.value,
+  closeMinutes: closeMinutes.value,
+  pxPerMin: PX_PER_MIN,
+  topPad: 0,
+}))
 
 // ── Sana navigatsiyasi ──────────────────────────────────────
 function shiftDay(delta: number) {
@@ -423,17 +459,28 @@ function shiftDay(delta: number) {
 }
 const isPastDay = computed(() => selectedDate.value < todayIso())
 
-const dateLabel = () => {
-  if (!selectedDate.value) return '';
+// "Ju, 25.12.2026" — barcha tillarda bir xil (uz uchun brauzer oy nomlarini bilmaydi)
+const dateLabel = computed(() => {
+  const [y, m, d] = selectedDate.value.split('-')
+  if (!y || !m || !d) return selectedDate.value
+  return `${t(`weekdaysShort.${weekdayFromDate(selectedDate.value)}`)}, ${d}.${m}.${y}`
+})
 
-  const date = new Date(selectedDate.value);
-  if (isNaN(date.getTime())) return '';
-
-  const day = date.getDate().toString().padStart(2, '0');
-  const year = date.getFullYear();
-  const month = (date.getMonth() + 1).toString().padStart(2,'0');
-  return `${year}-${month}-${day}`;
-};
+const dateInput = ref<HTMLInputElement | null>(null)
+function openDatePicker() {
+  const el = dateInput.value
+  if (!el) return
+  try {
+    el.showPicker()
+  } catch {
+    el.focus()
+    el.click()
+  }
+}
+function onDatePicked(e: Event) {
+  const v = (e.target as HTMLInputElement).value
+  if (v) selectedDate.value = v // tozalab yuborilsa — oldingi sana qoladi
+}
 
 function timeLabel(iso: string) {
   return new Date(iso).toLocaleTimeString(dateLocale(), { hour: '2-digit', minute: '2-digit' })
@@ -479,10 +526,6 @@ onMounted(async () => {
   } finally {
     loading.value = false
   }
-  nowTimer = setInterval(() => (nowTick.value = Date.now()), 60_000)
 })
 
-onUnmounted(() => {
-  if (nowTimer) clearInterval(nowTimer)
-})
 </script>
