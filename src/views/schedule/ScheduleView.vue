@@ -506,6 +506,13 @@
         </div>
       </div>
     </Teleport>
+
+    <BookingStatusConfirmModal
+      v-if="confirmingStatus"
+      :status="confirmingStatus"
+      @confirm="resolveStatusConfirm(true)"
+      @cancel="resolveStatusConfirm(false)"
+    />
   </div>
 </template>
 
@@ -537,6 +544,10 @@ import {
 import { bookingCustomerName, bookingStaffName, personName } from '@/utils/names'
 import type { StaffMember, BusinessHours, Booking, BookingStatus, OfferedService, BookingCreateRequest } from '@/types'
 import { trackEvent } from '@/analytics'
+import { useBookingStatusConfirm } from '@/composables/useBookingStatusConfirm'
+import BookingStatusConfirmModal from '@/components/common/BookingStatusConfirmModal.vue'
+
+const { confirmingStatus, askStatusConfirm, resolveStatusConfirm } = useBookingStatusConfirm()
 
 const businessStore = useBusinessStore()
 const toast = useToast()
@@ -1054,11 +1065,12 @@ watch(selectedDate, loadBookings)
 async function changeStatus(status: BookingStatus) {
   if (!selectedBooking.value) return
   const booking = selectedBooking.value
+  if (!(await askStatusConfirm(status))) return
   updatingId.value = booking.id
   try {
     await bookingsApi.update(booking.id, { status })
     booking.status = status
-    toast.success(t('common.statusUpdated'))
+    toast.success(t(`bookings.statusChanged.${status}`))
   } catch (e) {
     const msg = (e as { response?: { data?: { message?: string } } })?.response?.data?.message
     toast.error(msg || t('common.statusUpdateError'))

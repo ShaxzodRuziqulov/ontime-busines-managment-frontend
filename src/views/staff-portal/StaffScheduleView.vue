@@ -255,6 +255,13 @@
       @close="showNewBooking = false"
       @created="reloadBookings"
     />
+
+    <BookingStatusConfirmModal
+      v-if="confirmingStatus"
+      :status="confirmingStatus"
+      @confirm="resolveStatusConfirm(true)"
+      @cancel="resolveStatusConfirm(false)"
+    />
   </div>
 </template>
 
@@ -273,6 +280,10 @@ import type {StaffMember, Booking, BusinessHours, BookingStatus} from '@/types'
 import { bookingsApi } from "@/api/bookings.ts";
 import { useI18n } from 'vue-i18n'
 import { dateLocale } from '@/i18n'
+import { useBookingStatusConfirm } from '@/composables/useBookingStatusConfirm'
+import BookingStatusConfirmModal from '@/components/common/BookingStatusConfirmModal.vue'
+
+const { confirmingStatus, askStatusConfirm, resolveStatusConfirm } = useBookingStatusConfirm()
 
 const toast = useToast()
 const { t } = useI18n()
@@ -498,11 +509,12 @@ async function reloadBookings() {
 async function changeStatus(status: BookingStatus) {
   if (!selectedBooking.value) return
   const booking = selectedBooking.value
+  if (!(await askStatusConfirm(status))) return
   updatingId.value = booking.id
   try {
     await bookingsApi.update(booking.id, { status })
     booking.status = status
-    toast.success(t('common.statusUpdated'))
+    toast.success(t(`bookings.statusChanged.${status}`))
   } catch (e) {
     const msg = (e as { response?: { data?: { message?: string } } })?.response?.data?.message
     toast.error(msg || t('common.statusUpdateError'))

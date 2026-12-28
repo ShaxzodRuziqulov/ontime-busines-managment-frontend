@@ -104,17 +104,12 @@
             </p>
             <div class="flex items-center justify-between pt-3 border-t border-slate-100">
               <select
+                :disabled="!canChangeStatus(booking.status)"
                 :value="booking.status"
-                @change="updateStatus(booking, ($event.target as HTMLSelectElement).value as BookingStatus)"
-                class="text-xs border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white text-slate-600"
+                @change="onStatusSelect(booking, $event)"
+                class="text-xs border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white text-slate-600 disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                <option value="PENDING">{{ t('status.booking.PENDING') }}</option>
-                <option value="CONFIRMED">{{ t('status.booking.CONFIRMED') }}</option>
-                <option value="IN_PROGRESS">{{ t('status.booking.IN_PROGRESS') }}</option>
-                <option value="COMPLETED">{{ t('status.booking.COMPLETED') }}</option>
-                <option value="CANCELLED_BY_CUSTOMER">{{ t('status.bookingLong.CANCELLED_BY_CUSTOMER') }}</option>
-                <option value="CANCELLED_BY_BUSINESS">{{ t('status.bookingLong.CANCELLED_BY_BUSINESS') }}</option>
-                <option value="NO_SHOW">{{ t('status.booking.NO_SHOW') }}</option>
+                <option v-for="s in statusOptions(booking.status)" :key="s" :value="s">{{ statusOptionLabel(s) }}</option>
               </select>
               <div class="flex items-center gap-1">
                 <button
@@ -194,18 +189,12 @@
                   <td class="px-5 py-4">
                     <div class="flex items-center justify-between gap-1">
                       <select
-                        :disabled="disabledItems(booking.status)"
+                        :disabled="!canChangeStatus(booking.status)"
                         :value="booking.status"
-                        @change="updateStatus(booking, ($event.target as HTMLSelectElement).value as BookingStatus)"
-                        class="text-xs border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white text-slate-600 cursor-pointer"
+                        @change="onStatusSelect(booking, $event)"
+                        class="text-xs border border-slate-200 rounded-lg px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white text-slate-600 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                       >
-                        <option value="PENDING">{{ t('status.booking.PENDING') }}</option>
-                        <option value="CONFIRMED">{{ t('status.booking.CONFIRMED') }}</option>
-                        <option value="IN_PROGRESS">{{ t('status.booking.IN_PROGRESS') }}</option>
-                        <option value="COMPLETED">{{ t('status.booking.COMPLETED') }}</option>
-                        <option value="CANCELLED_BY_CUSTOMER">{{ t('status.bookingLong.CANCELLED_BY_CUSTOMER') }}</option>
-                        <option value="CANCELLED_BY_BUSINESS">{{ t('status.bookingLong.CANCELLED_BY_BUSINESS') }}</option>
-                        <option value="NO_SHOW">{{ t('status.booking.NO_SHOW') }}</option>
+                        <option v-for="s in statusOptions(booking.status)" :key="s" :value="s">{{ statusOptionLabel(s) }}</option>
                       </select>
                       <div class="flex items-center gap-1">
                         <button
@@ -464,6 +453,13 @@
         </button>
       </div>
     </AppModal>
+
+    <BookingStatusConfirmModal
+      v-if="confirmingStatus"
+      :status="confirmingStatus"
+      @confirm="resolveStatusConfirm(true)"
+      @cancel="resolveStatusConfirm(false)"
+    />
   </div>
 </template>
 <script setup lang="ts">
@@ -484,6 +480,9 @@ import {
   weekdayFromDate, toMinutes, todayIso, isStaffBusy, generatePossibleStarts, minutesToLabel,
 } from '@/utils/scheduling'
 import { bookingCustomerName, personName } from '@/utils/names'
+import { nextBookingActions } from '@/utils/bookingStatus'
+import { useBookingStatusConfirm } from '@/composables/useBookingStatusConfirm'
+import BookingStatusConfirmModal from '@/components/common/BookingStatusConfirmModal.vue'
 import type { Booking, BookingStatus, BookingCreateRequest, OfferedService, StaffMember, BusinessHours } from '@/types'
 import { useI18n } from 'vue-i18n'
 import { dateLocale } from '@/i18n'
@@ -846,12 +845,39 @@ async function saveBooking() {
   }
 }
 
+const { confirmingStatus, askStatusConfirm, resolveStatusConfirm } = useBookingStatusConfirm()
+
+// Jadval va xodim portalidagi qoidalar bilan bir xil: joriy holat + ruxsat etilgan keyingi holatlar
+function statusOptions(status: BookingStatus): BookingStatus[] {
+  return [status, ...(nextBookingActions[status] ?? []).map((a) => a.status)]
+}
+
+function canChangeStatus(status: BookingStatus) {
+  return (nextBookingActions[status]?.length ?? 0) > 0
+}
+
+function statusOptionLabel(status: BookingStatus) {
+  return status.startsWith('CANCELLED_')
+    ? t(`status.bookingLong.${status}`)
+    : t(`status.booking.${status}`)
+}
+
+async function onStatusSelect(booking: Booking, e: Event) {
+  const el = e.target as HTMLSelectElement
+  const status = el.value as BookingStatus
+  if (!(await askStatusConfirm(status))) {
+    el.value = booking.status // tasdiqlanmadi: tanlov eski holatga qaytadi
+    return
+  }
+  await updateStatus(booking, status)
+}
+
 async function updateStatus(booking: Booking, status: BookingStatus) {
   const previous = booking.status
   try {
     await bookingsApi.update(booking.id, { status })
     booking.status = status
-    toast.success(t('bookings.statusUpdated'))
+    toast.success(t(`bookings.statusChanged.${status}`))
   } catch (e) {
     booking.status = previous
     toast.error(errorMessage(e, t('bookings.statusUpdateError')))
