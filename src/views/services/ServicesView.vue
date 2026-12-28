@@ -70,6 +70,7 @@
                 </p>
               </div>
               <button
+                v-if="!businessStore.isReadOnly"
                 @click="toggleActive(service)"
                 class="ml-2 flex-shrink-0 transition-colors"
                 :title="service.active ? t('common.disable') : t('common.enable')"
@@ -347,6 +348,7 @@ async function save() {
     let saved: OfferedService
     if (editingService.value) {
       const editingId = editingService.value.id
+      const wasActive = editingService.value.active
       const { data } = await servicesApi.update(bid, editingId, form.value)
       saved = data
       // Upload new image if chosen
@@ -362,7 +364,12 @@ async function save() {
       }
       const idx = services.value.findIndex((s) => s.id === editingId)
       if (idx !== -1) services.value[idx] = saved
-      toast.success(t('services.updated'))
+
+      if (data.active !== wasActive) {
+        toast.success(data.active ? t('services.activated') : t('services.deactivated'))
+      } else {
+        toast.success(t('services.updated'))
+      }
     } else {
       const { data } = await servicesApi.create(bid, form.value)
       saved = data
@@ -385,12 +392,14 @@ async function save() {
 }
 
 async function toggleActive(service: OfferedService) {
+  if (businessStore.isReadOnly) return
   const bid = businessStore.business?.id
   if (!bid) return
   try {
     const { data } = await servicesApi.update(bid, service.id, { active: !service.active })
     const idx = services.value.findIndex((s) => s.id === service.id)
     if (idx !== -1) services.value[idx] = data
+    toast.success(data.active ? t('services.activated') : t('services.deactivated'))
   } catch {
     toast.error(t('common.statusChangeError'))
   }

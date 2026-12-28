@@ -441,11 +441,15 @@ async function updateStatus() {
     payload.subscriptionEndDate = statusForm.value.subscriptionEndDate
         ? toEndOfDayInstant(statusForm.value.subscriptionEndDate)
         : null
+    const previousStatus = business.value.status
     const { data } = await businessesApi.updateStatus(business.value.id, payload)
     business.value = data
     adminStore.upsertOne({ id: data.id, status: data.status })
     statusModal.value = false
-    toast.success(t('bizDetail.statusUpdated'))
+    // Faqat obuna sanasi o'zgargan bo'lsa, umumiy "yangilandi" qoladi
+    toast.success(data.status !== previousStatus
+      ? t('common.statusChangedTo', { status: statusLabels[data.status] })
+      : t('bizDetail.statusUpdated'))
   } catch (e) {
     const message = (e as { response?: { data?: { message?: string } } })?.response?.data?.message
     toast.error(message || t('common.error'))

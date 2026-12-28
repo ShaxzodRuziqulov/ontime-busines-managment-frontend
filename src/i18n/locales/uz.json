@@ -65,7 +65,8 @@
     "statusUpdateError": "Holatni yangilashda xatolik",
     "today": "Bugun",
     "todayBadge": "BUGUN",
-    "minShort": "daq"
+    "minShort": "daq",
+    "statusChangedTo": "Holat o'zgartirildi: {status}"
   },
   "nav": {
     "menu": "Menyu",
@@ -345,7 +346,9 @@
       "NORMAL": "Oddiy",
       "HIGH": "Yuqori",
       "URGENT": "Shoshilinch"
-    }
+    },
+    "statusChanged": "Murojaat holati: {status}",
+    "priorityChanged": "Muhimlik: {priority}"
   },
   "adminUsers": {
     "count": "{n} ta foydalanuvchi",
@@ -498,7 +501,28 @@
     "createError": "Navbat yaratishda xatolik",
     "statusUpdated": "Status yangilandi",
     "statusUpdateError": "Statusni yangilashda xatolik",
-    "deleted": "Navbat o'chirildi"
+    "deleted": "Navbat o'chirildi",
+    "statusChanged": {
+      "PENDING": "Navbat kutish holatiga qaytarildi",
+      "CONFIRMED": "Navbat tasdiqlandi",
+      "IN_PROGRESS": "Xizmat boshlandi",
+      "COMPLETED": "Navbat yakunlandi",
+      "CANCELLED_BY_CUSTOMER": "Navbat mijoz tomonidan bekor qilindi",
+      "CANCELLED_BY_BUSINESS": "Navbat bekor qilindi",
+      "NO_SHOW": "Mijoz kelmadi deb belgilandi"
+    },
+    "confirmStatus": {
+      "CANCELLED_BY_BUSINESS": {
+        "title": "Navbatni bekor qilasizmi?",
+        "message": "Navbat bekor qilinadi. Bu amalni ortga qaytarib bo'lmaydi.",
+        "action": "Bekor qilish"
+      },
+      "NO_SHOW": {
+        "title": "Mijoz kelmadimi?",
+        "message": "Navbat \"Kelmadi\" deb belgilanadi. Bu amalni ortga qaytarib bo'lmaydi.",
+        "action": "Kelmadi deb belgilash"
+      }
+    }
   },
   "customers": {
     "count": "{n} ta mijoz",
@@ -529,7 +553,9 @@
     "firstNameRequired": "Ism kiritilishi shart",
     "updated": "Mijoz yangilandi",
     "added": "Mijoz qo'shildi",
-    "deleted": "Mijoz o'chirildi"
+    "deleted": "Mijoz o'chirildi",
+    "activated": "Mijoz faollashtirildi",
+    "deactivated": "Mijoz nofaol qilindi"
   },
   "business": {
     "title": "Biznesim",
@@ -865,7 +891,9 @@
     "deleteMessage": "Bu xizmatni o'chirishni tasdiqlaysizmi? Ushbu amal qaytarib bo'lmaydi.",
     "updated": "Xizmat yangilandi",
     "added": "Yangi xizmat qo'shildi",
-    "deleted": "Xizmat o'chirildi"
+    "deleted": "Xizmat o'chirildi",
+    "activated": "Xizmat faollashtirildi",
+    "deactivated": "Xizmat nofaol qilindi"
   },
   "dashboard": {
     "title": "Bosh sahifa",
@@ -997,7 +1025,9 @@
     "createdWithAccount": "Yangi xodim va uning hisobi yaratildi",
     "added": "Yangi xodim qo'shildi",
     "deleted": "Xodim o'chirildi",
-    "deletedService": "O'chirilgan xizmat"
+    "deletedService": "O'chirilgan xizmat",
+    "activated": "Xodim faollashtirildi",
+    "deactivated": "Xodim nofaol qilindi"
   },
   "pwa": {
     "iosTitle": "Ilovani o'rnatish",

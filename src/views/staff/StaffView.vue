@@ -722,6 +722,7 @@ async function save() {
       toast.success(t('staff.accountCreated'))
     } else if (editingStaff.value) {
       const editingId = editingStaff.value.id
+      const wasActive = editingStaff.value.active
       const { data } = await staffApi.update(bid, editingId, staffPayload())
       let finalData = data
       const acc = accountUpdateForm.value
@@ -738,7 +739,12 @@ async function save() {
       }
       const idx = staff.value.findIndex((s) => s.id === editingId)
       if (idx !== -1) staff.value[idx] = finalData
-      toast.success(t('staff.updated'))
+
+      if (data.active !== wasActive) {
+        toast.success(data.active ? t('staff.activated') : t('staff.deactivated'))
+      } else {
+        toast.success(t('staff.updated'))
+      }
     } else if (accountMode.value === 'register') {
       const payload = staffRegisterPayload()
       const { data } = await staffApi.register(bid, payload)
@@ -768,6 +774,7 @@ async function toggleActive(member: StaffMember) {
     const { data } = await staffApi.update(bid, member.id, { active: !member.active })
     const idx = staff.value.findIndex((s) => s.id === member.id)
     if (idx !== -1) staff.value[idx] = data
+    toast.success(data.active ? t('staff.activated') : t('staff.deactivated'))
   } catch {
     toast.error(t('common.statusChangeError'))
   }

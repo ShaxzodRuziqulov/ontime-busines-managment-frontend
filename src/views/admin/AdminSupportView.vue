@@ -117,7 +117,7 @@
             {{ t('adminSupport.priority') }}
             <select
                 :value="selected.priority"
-                @change="save({ priority: ($event.target as HTMLSelectElement).value })"
+                @change="save({ priority: ($event.target as HTMLSelectElement).value as SupportPriority }, $event.target as HTMLSelectElement)"
                 class="mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 dark:border-slate-600 dark:bg-slate-700 dark:text-white"
             >
               <option
@@ -133,7 +133,7 @@
             {{ t('adminSupport.status') }}
             <select
                 :value="selected.status"
-                @change="save({ status: ($event.target as HTMLSelectElement).value })"
+                @change="save({ status: ($event.target as HTMLSelectElement).value as SupportStatus }, $event.target as HTMLSelectElement)"
                 class="mt-1.5 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 dark:border-slate-600 dark:bg-slate-700 dark:text-white"
             >
               <option
@@ -196,7 +196,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { ArrowLeft, MessageCircle, RefreshCw, Send } from 'lucide-vue-next'
-import { supportApi, type SupportStatus, type SupportTicket } from '@/api/support'
+import { supportApi, type SupportPriority, type SupportStatus, type SupportTicket } from '@/api/support'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import { useToast } from '@/composables/useToast'
 import { useI18n } from 'vue-i18n'
@@ -224,14 +224,21 @@ async function load() {
         await supportApi.adminList({status:filter.value||undefined}))
         .data.content
     ingestTickets(tickets.value)
+  } catch {
+    toast.error(t('common.loadError'))
   } finally {
     loading.value=false
   }
 }
 
 async function open(id:string) {
-  selected.value=(await supportApi.adminGet(id))
-      .data; reply.value=''
+  try {
+    selected.value = (await supportApi.adminGet(id)).data
+  } catch {
+    toast.error(t('support.ticketLoadError'))
+    return
+  }
+  reply.value = ''
   markTicketSeen(selected.value)
   selectedItem.value = id
 }
@@ -240,15 +247,26 @@ function closeTicket() {
   selected.value = null;
   reply.value = ''
 }
-async function save(data:{
-  status?:string;
-  priority?:string
-})
-
-{
-  if(!selected.value)return;
-  selected.value=(await supportApi.update(selected.value.id,data))
-      .data; await load()
+async function save(
+  data: { status?: SupportStatus; priority?: SupportPriority },
+  el?: HTMLSelectElement,
+) {
+  if (!selected.value) return
+  const previous = data.status ? selected.value.status : selected.value.priority
+  try {
+    selected.value = (await supportApi.update(selected.value.id, data)).data
+    toast.success(data.status
+      ? t('adminSupport.statusChanged', { status: label[data.status] })
+      : t('adminSupport.priorityChanged', { priority: priorityLabel[data.priority!] }))
+  } catch (e) {
+    // Xato bo'lsa select eski qiymatga qaytadi, aks holda ekranda yolg'on holat qoladi
+    if (el) el.value = previous
+    const msg = (e as { response?: { data?: { message?: string } } })?.response?.data?.message
+    toast.error(msg || t('common.statusChangeError'))
+    return
+  }
+  // Ro'yxat alohida yangilanadi: u yiqilsa o'zining xabari chiqadi, o'zgarish esa saqlangan
+  void load()
 }
 
 async function send() {

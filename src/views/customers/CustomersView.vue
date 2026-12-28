@@ -381,13 +381,19 @@ async function save() {
       note: form.value.note?.trim() || undefined,
     }
     if (editing.value) {
+      const wasActive = editing.value.active
       const { data } = await customersApi.update(bid, editing.value.id, {
         ...payload,
         active: form.value.active,
       })
       const idx = customers.value.findIndex((c) => c.id === data.id)
       if (idx !== -1) customers.value[idx] = data
-      toast.success(t('customers.updated'))
+
+      if (data.active !== wasActive) {
+        toast.success(data.active ? t('customers.activated') : t('customers.deactivated'))
+      } else {
+        toast.success(t('customers.updated'))
+      }
     } else {
       const { data } = await customersApi.create(bid, payload)
       customers.value.unshift(data)

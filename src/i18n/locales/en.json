@@ -65,7 +65,8 @@
     "statusUpdateError": "Failed to update status",
     "today": "Today",
     "todayBadge": "TODAY",
-    "minShort": "min"
+    "minShort": "min",
+    "statusChangedTo": "Status changed: {status}"
   },
   "nav": {
     "menu": "Menu",
@@ -345,7 +346,9 @@
       "NORMAL": "Normal",
       "HIGH": "High",
       "URGENT": "Urgent"
-    }
+    },
+    "statusChanged": "Ticket status: {status}",
+    "priorityChanged": "Priority: {priority}"
   },
   "adminUsers": {
     "count": "{n} users",
@@ -498,7 +501,28 @@
     "createError": "Failed to create booking",
     "statusUpdated": "Status updated",
     "statusUpdateError": "Failed to update status",
-    "deleted": "Booking deleted"
+    "deleted": "Booking deleted",
+    "statusChanged": {
+      "PENDING": "Booking moved back to pending",
+      "CONFIRMED": "Booking confirmed",
+      "IN_PROGRESS": "Service started",
+      "COMPLETED": "Booking completed",
+      "CANCELLED_BY_CUSTOMER": "Booking cancelled by customer",
+      "CANCELLED_BY_BUSINESS": "Booking cancelled",
+      "NO_SHOW": "Customer marked as no-show"
+    },
+    "confirmStatus": {
+      "CANCELLED_BY_BUSINESS": {
+        "title": "Cancel this booking?",
+        "message": "The booking will be cancelled. This cannot be undone.",
+        "action": "Cancel booking"
+      },
+      "NO_SHOW": {
+        "title": "Customer did not show up?",
+        "message": "The booking will be marked as a no-show. This cannot be undone.",
+        "action": "Mark as no-show"
+      }
+    }
   },
   "customers": {
     "count": "{n} customers",
@@ -529,7 +553,9 @@
     "firstNameRequired": "First name is required",
     "updated": "Customer updated",
     "added": "Customer added",
-    "deleted": "Customer deleted"
+    "deleted": "Customer deleted",
+    "activated": "Customer activated",
+    "deactivated": "Customer deactivated"
   },
   "business": {
     "title": "My business",
@@ -865,7 +891,9 @@
     "deleteMessage": "Delete this service? This action cannot be undone.",
     "updated": "Service updated",
     "added": "New service added",
-    "deleted": "Service deleted"
+    "deleted": "Service deleted",
+    "activated": "Service activated",
+    "deactivated": "Service deactivated"
   },
   "dashboard": {
     "title": "Home",
@@ -997,7 +1025,9 @@
     "createdWithAccount": "New staff member and account created",
     "added": "New staff member added",
     "deleted": "Staff member deleted",
-    "deletedService": "Deleted service"
+    "deletedService": "Deleted service",
+    "activated": "Staff member activated",
+    "deactivated": "Staff member deactivated"
   },
   "pwa": {
     "iosTitle": "Install the app",
