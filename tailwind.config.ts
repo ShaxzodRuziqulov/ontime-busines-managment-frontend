@@ -1,5 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  // `dark:` klasslari ilovadagi tema tugmasiga (<html class="dark">) bo'ysunadi, OS sozlamasiga emas
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{vue,js,ts,jsx,tsx}",

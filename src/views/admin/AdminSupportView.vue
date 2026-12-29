@@ -38,11 +38,12 @@
             v-for="tk in tickets"
             :key="tk.id"
             @click="open(tk.id)"
-            class="w-full dark:hover:border-primary-500 rounded-2xl border border-slate-300 bg-white p-4 text-left transition-all duration-200 shadow-sm hover:border-primary-500 hover:shadow-md"
+            :aria-current="selectedItem === tk.id ? 'true' : undefined"
+            class="w-full rounded-2xl border p-4 text-left transition-all duration-200"
             :class="
               selectedItem === tk.id
-                ? 'border-primary-500 bg-primary-100/50 shadow-md ring-1 ring-primary-200'
-                : ''
+                ? 'border-primary-500 bg-primary-50 shadow-md ring-1 ring-primary-500'
+                : 'border-slate-300 bg-white shadow-sm hover:border-primary-500 hover:shadow-md dark:hover:border-primary-500'
             "
         >
           <span class="flex items-start justify-between gap-3">
@@ -82,38 +83,53 @@
     </section>
 
     <section
-        :class="selected ? 'block' : 'hidden lg:block'"
-        class="min-h-[calc(100vh-10rem)] min-w-0 max-w-full rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-700 dark:bg-slate-800 lg:min-h-0"
+        :class="selected ? 'flex' : 'hidden lg:flex'"
+        class="support-chat min-w-0 max-w-full flex-col overflow-hidden lg:sticky lg:top-0 lg:self-start rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-700 dark:bg-slate-800"
     >
+      <!--
+        Oq rejim: oq karta, och ko'kish sarlavha, och kulrang yozishma maydoni;
+        foydalanuvchi xabari — oq, operator xabari — och ko'k (chegaralar bilan).
+        Dark rejim: avvalgi ko'rinish saqlanadi (dark:* klasslar).
+        Diqqat: style.css dagi `html.dark .bg-white/.bg-slate-100 { !important }` qoidalari tufayli
+        dark'da o'zgarishi kerak bo'lgan joylarda bg-white o'rniga bg-[#fff] ishlatilgan.
+      -->
       <div
           v-if="!selected"
-          class="flex h-full min-h-80 flex-col items-center justify-center text-slate-400"
+          class="flex flex-1 flex-col items-center justify-center text-slate-400"
       >
         <MessageCircle class="mb-3 h-9 w-9" />
         {{ t('adminSupport.selectTicket') }}
       </div>
 
       <template v-else>
-        <div class="flex items-start gap-2 border-b border-slate-100 pb-4 dark:border-slate-700">
+        <div
+            class="-mx-4 -mt-4 flex shrink-0 items-center gap-3 border-b border-primary-100 bg-[#f5f9ff] px-4 py-4 sm:-mx-5 sm:-mt-5 sm:px-5 dark:border-slate-700 dark:bg-transparent"
+        >
           <button
               :aria-label="t('adminSupport.backToList')"
               @click="closeTicket"
-              class="mt-0.5 -ml-1 rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700 lg:hidden"
+              class="-ml-1 rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700 lg:hidden"
           >
             <ArrowLeft class="h-5 w-5" />
           </button>
+          <span
+              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-primary-200 bg-[#dbeafe] text-sm font-bold uppercase text-primary-700
+                     dark:border-transparent dark:bg-[#334155] dark:text-white"
+          >
+            {{ (selected.requesterName || '?').trim().charAt(0) }}
+          </span>
           <div class="min-w-0 flex-1">
             <h2 class="truncate font-semibold text-slate-900 dark:text-white">
               {{ selected.requesterName }}
             </h2>
-            <p class="truncate text-xs text-slate-300">
+            <p class="truncate text-xs text-[#64748b] dark:text-slate-300">
               {{ selected.requesterLogin || 'Telegram user' }}
             </p>
           </div>
         </div>
 
-        <div class="mt-4 grid grid-cols-2 gap-2">
-          <label class="text-xs font-medium text-slate-300">
+        <div class="mt-4 grid shrink-0 grid-cols-2 gap-2">
+          <label class="text-xs font-medium text-[#64748b] dark:text-slate-300">
             {{ t('adminSupport.priority') }}
             <select
                 :value="selected.priority"
@@ -129,7 +145,7 @@
               </option>
             </select>
           </label>
-          <label class="text-xs font-medium text-slate-300">
+          <label class="text-xs font-medium text-[#64748b] dark:text-slate-300">
             {{ t('adminSupport.status') }}
             <select
                 :value="selected.status"
@@ -146,14 +162,18 @@
           </label>
         </div>
 
-        <div class="my-4 max-h-[calc(100vh-26rem)] min-h-48 space-y-3 overflow-y-auto pr-1 lg:max-h-[390px]">
+        <div
+            ref="messagesEl"
+            class="my-4 min-h-32 flex-1 space-y-3 overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-[#f8fafc] p-3
+                   dark:border-0 dark:bg-transparent dark:p-0 dark:pr-1"
+        >
           <div
               v-for="m in selected.messages"
               :key="m.id"
               :class="['max-w-[88%] rounded-2xl p-3 text-sm',
                m.sender === 'OPERATOR'
-                ? 'ml-auto bg-primary-50 text-primary-50 dark:bg-primary-800 dark:text-primary-50'
-                : 'bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-white'
+                ? 'ml-auto rounded-br-md border border-primary-200 bg-[#e8f1ff] text-[#1e3a8a] shadow-sm dark:border-0 dark:bg-[#172554] dark:text-primary-50'
+                : 'mr-auto rounded-bl-md border border-slate-200 bg-[#fff] text-[#334155] shadow-sm dark:border-0 dark:bg-[#1f2937] dark:text-[#e5e7eb]'
                 ]"
           >
             <p class="break-words">
@@ -171,11 +191,11 @@
           </div>
         </div>
 
-        <div class="flex flex-col gap-2 border-t border-slate-100 pt-4 dark:border-slate-700 sm:flex-row">
+        <div class="flex shrink-0 flex-col gap-2 border-t border-slate-100 pt-4 dark:border-slate-700 sm:flex-row">
           <textarea
               v-model="reply"
               rows="3"
-              :placeholder="t('adminSupport.replyPlaceholder')" class="min-h-24 w-full min-w-0 flex-1 resize-none rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-800 outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-600 dark:bg-slate-700 dark:text-white"
+              :placeholder="t('adminSupport.replyPlaceholder')" class="min-h-24 w-full min-w-0 flex-1 resize-none rounded-xl border border-slate-300 bg-white p-3 text-sm text-slate-800 shadow-sm outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 dark:border-slate-600 dark:bg-slate-700 dark:text-white dark:shadow-none"
               @keydown.ctrl.enter="send"
           />
           <button
@@ -194,7 +214,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { nextTick, onMounted, ref } from 'vue'
 import { ArrowLeft, MessageCircle, RefreshCw, Send } from 'lucide-vue-next'
 import { supportApi, type SupportPriority, type SupportStatus, type SupportTicket } from '@/api/support'
 import StatusBadge from '@/components/common/StatusBadge.vue'
@@ -211,6 +231,15 @@ const selectedItem = ref<string | null>(null)
 const loading = ref(false);
 const filter = ref<SupportStatus | ''>('');
 const reply = ref('');
+const messagesEl = ref<HTMLElement | null>(null)
+
+/** Yozishma ochilganda / javob yuborilganda eng oxirgi xabar ko'rinsin */
+function scrollToBottom() {
+  void nextTick(() => {
+    const el = messagesEl.value
+    if (el) el.scrollTop = el.scrollHeight
+  })
+}
 const toast = useToast()
 const statuses: SupportStatus[] = ['NEW','IN_PROGRESS','WAITING_USER','RESOLVED','CLOSED']
 const label = translatedRecord<SupportStatus>('status.ticket')
@@ -241,6 +270,7 @@ async function open(id:string) {
   reply.value = ''
   markTicketSeen(selected.value)
   selectedItem.value = id
+  scrollToBottom()
 }
 
 function closeTicket() {
@@ -274,6 +304,7 @@ async function send() {
   try {
     selected.value=(await supportApi.reply(selected.value.id,reply.value.trim()))
         .data; reply.value='';
+        scrollToBottom()
         await load();
         toast.success(t('adminSupport.replySent'))
   } catch(e:any){
@@ -288,3 +319,41 @@ function date(v:string){
 onMounted(load)
 
 </script>
+
+<style scoped>
+/*
+  Yozishma kartasi ekran balandligiga moslanadi; xabarlar maydoni (flex-1) qolgan joyni egallaydi.
+  Ayiriladigan qiymat = header (4rem) + AppLayout <main> padding/margin + sahifa padding'i:
+  <640: 4 + 3.5 (mb-14) + 2 (p-4)          = 9.5rem
+  sm:   4 + 3 (p-6) + 3 (mb-12) + 2 (p-4)  = 12rem
+  lg:   4 + 1.5 + 1 (pb-4) + 3 (mb-12)     = 9.5rem
+  xl:   4 + 1.5 + 1 + 2 (mb-8)             = 8.5rem
+  dvh — telefon brauzer paneli yashirilganda/chiqqanda to'g'ri hisoblanadi (vh — zaxira).
+*/
+.support-chat {
+  height: calc(100vh - 9.5rem);
+  height: calc(100dvh - 9.5rem);
+  min-height: 26rem;
+}
+
+@media (min-width: 640px) {
+  .support-chat {
+    height: calc(100vh - 12rem);
+    height: calc(100dvh - 12rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  .support-chat {
+    height: calc(100vh - 9.5rem);
+    height: calc(100dvh - 9.5rem);
+  }
+}
+
+@media (min-width: 1280px) {
+  .support-chat {
+    height: calc(100vh - 8.5rem);
+    height: calc(100dvh - 8.5rem);
+  }
+}
+</style>
