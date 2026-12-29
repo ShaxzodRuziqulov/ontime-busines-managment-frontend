@@ -869,18 +869,20 @@ async function onStatusSelect(booking: Booking, e: Event) {
     el.value = booking.status // tasdiqlanmadi: tanlov eski holatga qaytadi
     return
   }
-  await updateStatus(booking, status)
+  if (!(await updateStatus(booking, status))) {
+    el.value = booking.status // server xatosi: tanlov eski holatga qaytadi
+  }
 }
 
-async function updateStatus(booking: Booking, status: BookingStatus) {
-  const previous = booking.status
+async function updateStatus(booking: Booking, status: BookingStatus): Promise<boolean> {
   try {
     await bookingsApi.update(booking.id, { status })
     booking.status = status
     toast.success(t(`bookings.statusChanged.${status}`))
+    return true
   } catch (e) {
-    booking.status = previous
     toast.error(errorMessage(e, t('bookings.statusUpdateError')))
+    return false
   }
 }
 
