@@ -31,14 +31,19 @@ const iconStyles = {
 
 <template>
   <Teleport to="body">
-    <div class="fixed inset-x-4 bottom-4 z-[9999] flex w-auto flex-col gap-2 pointer-events-none sm:inset-x-auto sm:bottom-5 sm:right-5 sm:w-full sm:max-w-sm">
+    <!--
+      Telefon/planshet (< lg): tepada — pastki menyu (Footer, lg:hidden) ustiga tushmasligi uchun;
+      eng yangi toast eng tepada (flex-col-reverse), tepadan tushib keladi.
+      Kompyuter (lg+): pastki o'ng burchak, pastdan chiqadi.
+    -->
+    <div class="fixed inset-x-4 top-[calc(env(safe-area-inset-top)+1rem)] z-[9999] flex w-auto flex-col-reverse gap-2 pointer-events-none sm:inset-x-auto sm:right-5 sm:w-full sm:max-w-sm lg:top-auto lg:bottom-5 lg:flex-col">
       <TransitionGroup
         enter-active-class="transition-all duration-300 ease-out"
-        enter-from-class="opacity-0 translate-y-4 scale-95"
+        enter-from-class="opacity-0 -translate-y-4 lg:translate-y-4 scale-95"
         enter-to-class="opacity-100 translate-y-0 scale-100"
         leave-active-class="transition-all duration-200 ease-in"
         leave-from-class="opacity-100 translate-y-0 scale-100"
-        leave-to-class="opacity-0 translate-y-2 scale-95"
+        leave-to-class="opacity-0 -translate-y-2 lg:translate-y-2 scale-95"
       >
         <div
           v-for="toast in toasts"
