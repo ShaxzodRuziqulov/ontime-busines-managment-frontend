@@ -132,6 +132,33 @@ xodimlar sahifasida rol tanlash.
 
 ---
 
+# Mahsulot qarorlari (mantiq)
+
+## Sharhlarni kim o'chiradi
+
+| Kim | O'chira oladimi | Sabab |
+|---|---|---|
+| Mijoz (sharh muallifi) | ✅ faqat o'zinikini (tahrirlash ham) | Sharh uning fikri |
+| Platforma admini (`ROLE_ADMIN`) | ✅ sabab bilan | Haqorat, spam, reklama, shaxsiy ma'lumot, soxta sharh |
+| Biznes egasi | ❌ | Manfaatlar to'qnashuvi: salbiy sharhni o'chirib reytingni sun'iy ko'taradi |
+| Xodim | ❌ | Manfaatdor tomon |
+
+- **Biznes paneliga (shu repo) sharhni o'chirish tugmasi QO'SHILMAYDI.** `reviewsApi.delete` (`src/api/reviews.ts`)
+  bor, lekin `ReviewsView.vue` da ishlatilmaydi — shunday qolsin.
+- Biznes uchun o'rniga: **"Javob berish"** (ochiq javob) va **"Shikoyat qilish"** (sabab bilan adminga) —
+  ikkalasi uchun backend API kerak, hozir yo'q.
+- Admin o'chirishi — yaxshisi **yashirish (soft delete)**: sabab va kim o'chirgani saqlanadi; yashirilgan sharh
+  o'rtacha reytingga kirmaydi.
+- Sharhni faqat `COMPLETED` navbat egasi yozadi (`ReviewCreateRequest.bookingId`).
+- **Backend'dan tekshirish kerak:** `DELETE /api/v1/reviews/{id}` va `PUT /api/v1/reviews/{id}` Swagger'da bor,
+  lekin kimga ruxsatligi yozilmagan. Faqat muallif yoki `ROLE_ADMIN` ga ruxsat bo'lishi kerak, biznes egasiga — yo'q.
+
+**Mijoz ilovasida** (alohida repo: `Salon-Queue`) hozir sharhni faqat yozish mumkin — tahrirlash/o'chirish yo'q
+(`src/api/reviews.ts` da faqat `getAll` va `create`). Bitta navbatga bir nechta sharh yozilishini backend
+to'xtatmaydi (mijoz ilovasi eng oxirgisini ko'rsatadi) — backend'da `bookingId` bo'yicha bitta sharh cheklovi kerak.
+
+---
+
 # Backend'da kutilayotgan, frontend'da hali hech narsa qilinmagan
 
 - **Mijozni o'chirish:** navbati bor mijoz o'chirilganda backend "Ma'lumotlar bazasi cheklovi buzildi"
