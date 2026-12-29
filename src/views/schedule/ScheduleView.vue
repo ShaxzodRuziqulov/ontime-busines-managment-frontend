@@ -546,6 +546,7 @@ import type { StaffMember, BusinessHours, Booking, BookingStatus, OfferedService
 import { trackEvent } from '@/analytics'
 import { useBookingStatusConfirm } from '@/composables/useBookingStatusConfirm'
 import BookingStatusConfirmModal from '@/components/common/BookingStatusConfirmModal.vue'
+import { useLiveRefresh, useNewBookingNotifier } from '@/composables/useLiveRefresh'
 
 const { confirmingStatus, askStatusConfirm, resolveStatusConfirm } = useBookingStatusConfirm()
 
@@ -1083,4 +1084,20 @@ onMounted(async () => {
   await loadStaticData()
   await loadBookings()
 })
+
+// Mijoz tomonda olingan navbatlar F5'siz ko'rinishi uchun jadval jimgina yangilanadi
+const notifyNewBookings = useNewBookingNotifier()
+useLiveRefresh(
+  async () => {
+    const bid = businessStore.business?.id
+    if (!bid) return
+    const date = selectedDate.value
+    const { data } = await bookingsApi.getAll({ businessId: bid, date, size: 200 })
+    if (date !== selectedDate.value) return // so'rov paytida sana almashtirildi
+    notifyNewBookings(bookings.value, data.content)
+    bookings.value = data.content
+  },
+  () => loading.value || bookingsLoading.value || !!selectedBooking.value || !!quickCreate.value
+    || quickSaving.value || !!updatingId.value || !!confirmingStatus.value,
+)
 </script>

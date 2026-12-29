@@ -502,6 +502,10 @@
     "statusUpdated": "Статус янгиланди",
     "statusUpdateError": "Статусни янгилашда хатолик",
     "deleted": "Навбат ўчирилди",
+    "newArrived": "Янги навбат: {name}",
+    "newArrivedMany": "{n} та янги навбат",
+    "cancelledByCustomer": "{name} навбатини бекор қилди",
+    "cancelledByCustomerMany": "Мижозлар {n} та навбатни бекор қилди",
     "statusChanged": {
       "PENDING": "Навбат кутиш ҳолатига қайтарилди",
       "CONFIRMED": "Навбат тасдиқланди",

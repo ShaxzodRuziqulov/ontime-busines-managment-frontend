@@ -502,6 +502,10 @@
     "statusUpdated": "Status yangilandi",
     "statusUpdateError": "Statusni yangilashda xatolik",
     "deleted": "Navbat o'chirildi",
+    "newArrived": "Yangi navbat: {name}",
+    "newArrivedMany": "{n} ta yangi navbat",
+    "cancelledByCustomer": "{name} navbatini bekor qildi",
+    "cancelledByCustomerMany": "Mijozlar {n} ta navbatni bekor qildi",
     "statusChanged": {
       "PENDING": "Navbat kutish holatiga qaytarildi",
       "CONFIRMED": "Navbat tasdiqlandi",

@@ -483,6 +483,7 @@ import { bookingCustomerName, personName } from '@/utils/names'
 import { nextBookingActions } from '@/utils/bookingStatus'
 import { useBookingStatusConfirm } from '@/composables/useBookingStatusConfirm'
 import BookingStatusConfirmModal from '@/components/common/BookingStatusConfirmModal.vue'
+import { useLiveRefresh, useNewBookingNotifier } from '@/composables/useLiveRefresh'
 import type { Booking, BookingStatus, BookingCreateRequest, OfferedService, StaffMember, BusinessHours } from '@/types'
 import { useI18n } from 'vue-i18n'
 import { dateLocale } from '@/i18n'
@@ -648,26 +649,35 @@ function staffNameById(id: string | null) {
   return personName(staffList.value.find((s) => s.id === id))
 }
 
+function fetchBookingsPage() {
+  const bid = businessStore.business?.id
+  const q = searchQuery.value.trim()
+  return bookingsApi.getAll({
+    ...(bid ? { businessId: bid } : {}),
+    ...(statusFilter.value ? { status: statusFilter.value } : {}),
+    ...(q ? { q } : {}),
+    page: page.value,
+    size: pageSize,
+  })
+}
+
+function applyBookingsPage(data: { content: Booking[]; totalPages: number; totalElements: number }) {
+  bookings.value = data.content
+  totalPages.value = data.totalPages
+  totalElements.value = data.totalElements
+}
+
 async function load() {
   loading.value = true
   try {
     const bid = businessStore.business?.id
-    const q = searchQuery.value.trim()
     const [b, s, st, h] = await Promise.all([
-      bookingsApi.getAll({
-        ...(bid ? { businessId: bid } : {}),
-        ...(statusFilter.value ? { status: statusFilter.value } : {}),
-        ...(q ? { q } : {}),
-        page: page.value,
-        size: pageSize,
-      }),
+      fetchBookingsPage(),
       bid ? servicesApi.getAll(bid) : Promise.resolve({ data: [] as OfferedService[] }),
       bid ? staffApi.getAll(bid) : Promise.resolve({ data: [] as StaffMember[] }),
       bid ? businessHoursApi.getAll(bid) : Promise.resolve({ data: [] as BusinessHours[] }),
     ])
-    bookings.value = b.data.content
-    totalPages.value = b.data.totalPages
-    totalElements.value = b.data.totalElements
+    applyBookingsPage(b.data)
     services.value = s.data
     staffList.value = st.data
     hours.value = h.data
@@ -898,4 +908,15 @@ async function confirmDelete(id: string) {
 }
 
 onMounted(load)
+
+// Mijoz tomonda olingan navbatlar F5'siz ko'rinishi uchun ro'yxat jimgina yangilanadi
+const notifyNewBookings = useNewBookingNotifier()
+useLiveRefresh(
+  async () => {
+    const { data } = await fetchBookingsPage()
+    notifyNewBookings(bookings.value, data.content)
+    applyBookingsPage(data)
+  },
+  () => loading.value || saving.value || showCreateModal.value || !!deleteConfirm.value || !!confirmingStatus.value,
+)
 </script>

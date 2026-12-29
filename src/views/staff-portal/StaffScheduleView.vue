@@ -282,6 +282,7 @@ import { useI18n } from 'vue-i18n'
 import { dateLocale } from '@/i18n'
 import { useBookingStatusConfirm } from '@/composables/useBookingStatusConfirm'
 import BookingStatusConfirmModal from '@/components/common/BookingStatusConfirmModal.vue'
+import { useLiveRefresh, useNewBookingNotifier } from '@/composables/useLiveRefresh'
 
 const { confirmingStatus, askStatusConfirm, resolveStatusConfirm } = useBookingStatusConfirm()
 
@@ -540,4 +541,15 @@ onMounted(async () => {
   }
 })
 
+// Mijoz tomonda olingan navbatlar F5'siz ko'rinishi uchun jadval jimgina yangilanadi
+const notifyNewBookings = useNewBookingNotifier()
+useLiveRefresh(
+  async () => {
+    const { data } = await staffPortalApi.myBookings()
+    notifyNewBookings(bookings.value, data)
+    bookings.value = data
+  },
+  () => loading.value || showNewBooking.value || !!selectedBooking.value
+    || !!updatingId.value || !!confirmingStatus.value,
+)
 </script>

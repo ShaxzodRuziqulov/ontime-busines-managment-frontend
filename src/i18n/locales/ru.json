@@ -502,6 +502,10 @@
     "statusUpdated": "Статус обновлён",
     "statusUpdateError": "Ошибка при обновлении статуса",
     "deleted": "Запись удалена",
+    "newArrived": "Новая запись: {name}",
+    "newArrivedMany": "Новых записей: {n}",
+    "cancelledByCustomer": "{name} отменил(а) запись",
+    "cancelledByCustomerMany": "Клиенты отменили записей: {n}",
     "statusChanged": {
       "PENDING": "Запись возвращена в ожидание",
       "CONFIRMED": "Запись подтверждена",

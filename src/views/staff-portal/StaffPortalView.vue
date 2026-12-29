@@ -281,6 +281,7 @@ import type { StaffMember, Booking, BookingStatus, StaffStats } from '@/types'
 import { useI18n } from 'vue-i18n'
 import { useBookingStatusConfirm } from '@/composables/useBookingStatusConfirm'
 import BookingStatusConfirmModal from '@/components/common/BookingStatusConfirmModal.vue'
+import { useLiveRefresh, useNewBookingNotifier } from '@/composables/useLiveRefresh'
 
 const { confirmingStatus, askStatusConfirm, resolveStatusConfirm } = useBookingStatusConfirm()
 
@@ -372,4 +373,21 @@ onMounted(async () => {
     loading.value = false
   }
 })
+
+// Mijoz tomonda olingan navbatlar F5'siz ko'rinishi uchun jimgina yangilanadi
+const notifyNewBookings = useNewBookingNotifier()
+useLiveRefresh(
+  async () => {
+    const [bookingsRes, statsRes] = await Promise.allSettled([
+      staffPortalApi.myBookings(),
+      staffPortalApi.myStats(),
+    ])
+    if (bookingsRes.status === 'fulfilled') {
+      notifyNewBookings(bookings.value, bookingsRes.value.data)
+      bookings.value = bookingsRes.value.data
+    }
+    if (statsRes.status === 'fulfilled') stats.value = statsRes.value.data
+  },
+  () => loading.value || showNewBooking.value || !!updatingId.value || !!confirmingStatus.value,
+)
 </script>

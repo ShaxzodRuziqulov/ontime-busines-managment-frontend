@@ -502,6 +502,10 @@
     "statusUpdated": "Status updated",
     "statusUpdateError": "Failed to update status",
     "deleted": "Booking deleted",
+    "newArrived": "New booking: {name}",
+    "newArrivedMany": "{n} new bookings",
+    "cancelledByCustomer": "{name} cancelled their booking",
+    "cancelledByCustomerMany": "Customers cancelled {n} bookings",
     "statusChanged": {
       "PENDING": "Booking moved back to pending",
       "CONFIRMED": "Booking confirmed",
